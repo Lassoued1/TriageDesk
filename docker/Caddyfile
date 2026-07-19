@@ -1,0 +1,23 @@
+# Caddy reverse proxy with automatic TLS + HSTS (DEPLOYMENT.md §2).
+# Set the site address via env at deploy time (defaults to :80 for local rehearsal).
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+
+	root * /var/www/html/public
+
+	# Static assets served by Caddy; everything else to PHP-FPM (app container).
+	php_fastcgi app:9000
+	file_server
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

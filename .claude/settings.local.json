@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "allow": [
+      "Skill(claude-api)",
+      "Skill(claude-api:*)",
+      "PowerShell(php -v)",
+      "PowerShell(composer -V)",
+      "PowerShell(node -v)",
+      "PowerShell(npm -v)",
+      "PowerShell(docker --version)",
+      "PowerShell($paths = @\\(\"$env:USERPROFILE\\\\.config\\\\herd\\\\bin\", \"$env:USERPROFILE\\\\scoop\\\\shims\", 'C:\\\\laragon\\\\bin\\\\php', 'C:\\\\xampp\\\\php', 'C:\\\\tools\\\\php', 'C:\\\\php', \"$env:ProgramFiles\\\\PHP\", \"$env:LOCALAPPDATA\\\\Programs\\\\php\", 'C:\\\\Program Files\\\\Docker\\\\Docker'\\); foreach \\($p in $paths\\) { if \\(Test-Path $p\\) { Write-Output \"EXISTS: $p\" } }; Get-Command php.exe, composer.bat, composer.phar, docker.exe -ErrorAction SilentlyContinue | Select-Object Name, Source)",
+      "PowerShell(foreach \\($p in @\\(\"$env:USERPROFILE\\\\.config\\\\herd\\\\bin\", \"$env:USERPROFILE\\\\scoop\\\\shims\", 'C:\\\\laragon\\\\bin\\\\php', 'C:\\\\xampp\\\\php', 'C:\\\\tools\\\\php', 'C:\\\\php', 'C:\\\\Program Files\\\\PHP', 'C:\\\\Program Files\\\\Docker\\\\Docker'\\)\\) { if \\(Test-Path $p\\) { Write-Output \"EXISTS: $p\" } else { Write-Output \"missing: $p\" } })",
+      "PowerShell(winget --version)",
+      "PowerShell(winget search PHP.PHP --source winget)",
+      "PowerShell(winget source reset --force)",
+      "PowerShell(winget source update)",
+      "PowerShell(winget install --id PHP.PHP.8.3 --source winget --accept-source-agreements --accept-package-agreements --silent -e)",
+      "PowerShell(winget search PHP.PHP.8.3 --source winget -e)",
+      "PowerShell(winget source remove --name winget)",
+      "PowerShell(winget source add --name winget --arg https://cdn.winget.microsoft.com/cache --type \"Microsoft.PreIndexed.Package\")",
+      "PowerShell(winget source update --name winget)",
+      "PowerShell(winget search PHP.PHP.8.3 --source winget -e --accept-source-agreements)",
+      "PowerShell(try { $html = \\(Invoke-WebRequest -Uri 'https://windows.php.net/downloads/releases/' -UseBasicParsing -TimeoutSec 60\\).Content; $m = [regex]::Matches\\($html, 'php-8\\\\.3\\\\.\\\\d+-nts-Win32-vs16-x64\\\\.zip'\\) | ForEach-Object { $_.Value } | Sort-Object -Unique; $m } catch { Write-Output \"ERR: $\\($_.Exception.Message\\)\" })",
+      "PowerShell($ProgressPreference='SilentlyContinue'; $tmp=\"$env:TEMP\\\\php83.zip\"; Invoke-WebRequest -Uri 'https://windows.php.net/downloads/releases/php-8.3.32-nts-Win32-vs16-x64.zip' -OutFile $tmp -UseBasicParsing -TimeoutSec 300; Write-Output \"PHP downloaded: $\\(\\(Get-Item $tmp\\).Length\\) bytes\")",
+      "PowerShell($ProgressPreference='SilentlyContinue'; $c=\"$env:TEMP\\\\composer-setup.php\"; Invoke-WebRequest -Uri 'https://getcomposer.org/composer-stable.phar' -OutFile \"$env:TEMP\\\\composer.phar\" -UseBasicParsing -TimeoutSec 300; Write-Output \"Composer downloaded: $\\(\\(Get-Item \"$env:TEMP\\\\composer.phar\"\\).Length\\) bytes\")",
+      "PowerShell($env:Path += ';C:\\\\tools\\\\php83'; $tmp = \"$env:TEMP\\\\td-scaffold\"; if \\(Test-Path $tmp\\) { Remove-Item $tmp -Recurse -Force }; php C:\\\\tools\\\\php83\\\\composer.phar create-project \"laravel/laravel:^12.0\" $tmp --no-interaction --prefer-dist 2>&1 | Select-Object -Last 20)",
+      "PowerShell($env:Path += ';C:\\\\tools\\\\php83'; Set-Location 'C:\\\\Meine_Projekts\\\\TriageDesk'; php artisan --version; Write-Output '--- installing packages ---'; php C:\\\\tools\\\\php83\\\\composer.phar require livewire/livewire:^3.0 --no-interaction 2>&1 | Select-Object -Last 8)",
+      "PowerShell($env:Path += ';C:\\\\tools\\\\php83'; Set-Location 'C:\\\\Meine_Projekts\\\\TriageDesk'; php C:\\\\tools\\\\php83\\\\composer.phar require --dev \"pestphp/pest:^3.0\" \"pestphp/pest-plugin-laravel:^3.0\" \"larastan/larastan:^3.0\" --with-all-dependencies --no-interaction 2>&1 | Select-Object -Last 15)",
+      "PowerShell($env:Path += ';C:\\\\tools\\\\php83'; Set-Location 'C:\\\\Meine_Projekts\\\\TriageDesk'; php vendor/bin/pest 2>&1 | Select-Object -Last 40)",
+      "PowerShell($env:Path += ';C:\\\\tools\\\\php83'; Set-Location 'C:\\\\Meine_Projekts\\\\TriageDesk'; php vendor/bin/pint 2>&1 | Select-Object -Last 25)"
+    ]
+  }
+}

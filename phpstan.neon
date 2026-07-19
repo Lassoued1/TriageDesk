@@ -1,0 +1,17 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 8
+
+    # Pest's functional test DSL (arch(), expect(), $this->get()) is not
+    # statically analysable by PHPStan; tests are covered by the Pest suite
+    # itself. Larastan level 8 applies to application code (CLAUDE.md).
+    paths:
+        - app
+        - config
+        - database
+        - routes
+
+    excludePaths:
+        - bootstrap/cache/*
