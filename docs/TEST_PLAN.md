@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Version** | 1.0 · 2026-07-18 |
-| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v2.1 |
+| **Version** | 0.1 · 2026-07-18 |
+| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v0.4 |
 | **Scope** | All verification activities: automated tests, AI regression, manual checks, quality gates |
 
 ---

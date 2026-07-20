@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Project** | TriageDesk — AI-Assisted Customer-Support Helpdesk |
-| **Version** | 2.1 — see §13 Change log |
+| **Version** | 0.4 — see §13 Change log |
 | **Date** | 2026-07-18 |
 | **Owner** | Ibrahim Lassoued |
 | **Purpose** | Portfolio project — PHP × LLM engineering showcase |
@@ -422,7 +422,7 @@ Full operational env-var table in DEPLOYMENT.md §4. Application-level settings:
 | `TRIAGEDESK_DRAFT_MODEL` | `claude-opus-4-8` | Drafting model |
 | `TRIAGEDESK_TRIAGE_MODEL` | `claude-opus-4-8` | Classification model (admin can switch to `claude-haiku-4-5`) |
 | `TRIAGEDESK_CONFIDENCE_THRESHOLD` | `0.70` | Manual-queue threshold (admin-overridable in settings) |
-| `TRIAGEDESK_DAILY_COST_ALARM_EUR` | `5` | Daily AI-cost alarm |
+| `TRIAGEDESK_DAILY_COST_ALARM_EUR` | `1` | Daily AI-cost alarm. Sized as a tripwire: normal demo spend is ≈ €0.03–0.10/day (§13, pre-generated AI output), so €1/day fires at ~10× normal to catch a runaway loop while tolerating a golden-run day, and stays well under the NFR-7 monthly cap. |
 | `TRIAGEDESK_RETENTION_DAYS` | `365` | Ticket retention before purge (NFR-4) |
 | `INBOUND_WEBHOOK_SECRET` | — (required) | Inbound email signature verification |
 | `TRIAGEDESK_DEMO_MODE` | `false` | Enables guest login + nightly reset |
@@ -501,6 +501,9 @@ Delivery runs as **Sprint 0 (setup) + four one-week sprints (S1–S4)** mapped t
 
 | Version | Date | Changes |
 |---|---|---|
-| 1.0 | 2026-07-18 | Initial specification approved after draft selection (B over A/C). |
-| 2.0 | 2026-07-18 | Full pack: user stories, product invariants, data dictionary, API contracts, screen inventory, permissions matrix, configuration matrix, demo/seed spec; verification and delivery detail moved to TEST_PLAN.md and SPRINTS.md; agent files added (CLAUDE.md, `.claude/agents/`). |
-| 2.1 | 2026-07-18 | Data-dictionary correction: `reply_drafts.sent_by` added as the named HITL-enforcement field (invariant #1 / TC-DRA-06 previously referenced an undefined column). AI cost design (§4.2/§4.6): per-MTok prices declared in USD, converted to euros via a fixed, documented `usd_eur_rate` in `config/ai.php` — pins the basis of `cost_eur`, the cost dashboard, and the daily alarm. Companion parent-document references bumped to v2.1. |
+| 0.1 | 2026-07-18 | Initial specification approved after draft selection (B over A/C). |
+| 0.2 | 2026-07-18 | Full pack: user stories, product invariants, data dictionary, API contracts, screen inventory, permissions matrix, configuration matrix, demo/seed spec; verification and delivery detail moved to TEST_PLAN.md and SPRINTS.md; agent files added (CLAUDE.md, `.claude/agents/`). |
+| 0.3 | 2026-07-18 | Data-dictionary correction: `reply_drafts.sent_by` added as the named HITL-enforcement field (invariant #1 / TC-DRA-06 previously referenced an undefined column). AI cost design (§4.2/§4.6): per-MTok prices declared in USD, converted to euros via a fixed, documented `usd_eur_rate` in `config/ai.php` — pins the basis of `cost_eur`, the cost dashboard, and the daily alarm. Companion parent-document references bumped to v0.3. |
+| 0.4 | 2026-07-20 | Cross-document consistency pass. **Cost alarm (§7.1):** `TRIAGEDESK_DAILY_COST_ALARM_EUR` default lowered 5 → 1 so the NFR-7 safety alarm is operative against actual demo spend (≈ €0.03–0.10/day). **Golden-set cadence:** resolved the SPRINTS cut-list vs TEST_PLAN §6 / DEPLOYMENT §5 contradiction in favour of keeping the weekly cron (negligible cost, part of the AI-regression story); SPRINTS cut-list and `CLAUDE.md` corrected to match. **Prod topology (DEPLOYMENT §2):** added the `APP → Claude API` edge (streamed drafts are generated synchronously by the app container, not only by Horizon). **Estimate:** Sprint 0 corrected ~6 h → ~6.5 h (sum of its steps). Model IDs verified against the Anthropic reference: drafting/triage `claude-opus-4-8`, optional routing `claude-haiku-4-5` (bare alias — no date suffix); prices $5/$25 and $1/$5 per MTok confirmed. Companion parent-document references bumped to v0.4. |
+
+> **Versioning note (2026-07-20).** The pack uses a **0.x pre-release scheme** until the product ships (`v1.0.0` release tag = end of Sprint 4, DEPLOYMENT §3). Earlier entries were renumbered accordingly (1.0→0.1, 2.0→0.2, 2.1→0.3, 2.2→0.4); their content is unchanged.

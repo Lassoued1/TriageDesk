@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Version** | 1.0 · 2026-07-18 |
-| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v2.1 |
+| **Version** | 0.1 · 2026-07-18 |
+| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v0.4 |
 | **Scope** | Environments, production topology, CI/CD, configuration, backups, monitoring, security, GDPR ops, go-live, rollback, runbooks |
 
 ---
@@ -30,6 +30,7 @@ flowchart TB
   APP --> P[(PostgreSQL 16<br/>volume: pgdata)]
   H --> P
   H -->|HTTPS| CLAUDE[Claude API]
+  APP -->|HTTPS<br/>streamed drafts| CLAUDE
   APP -->|SMTP/API| MAIL[Email provider]
   B[backup cron<br/>pg_dump + rclone] --> P
   B --> SB[(Offsite storage<br/>Hetzner Storage Box)]

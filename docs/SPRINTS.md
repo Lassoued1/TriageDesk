@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Version** | 1.0 · 2026-07-18 |
-| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v2.1 |
-| **Cadence** | Sprint 0 (setup, ~6 h) + 4 sprints × 1 week (~12 h part-time each) |
+| **Version** | 0.1 · 2026-07-18 |
+| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v0.4 |
+| **Cadence** | Sprint 0 (setup, ~6.5 h) + 4 sprints × 1 week (~12 h part-time each) |
 | **Team** | Solo developer + Claude Code as pair (see `CLAUDE.md` and `.claude/agents/`) |
 
 ---
@@ -17,7 +17,7 @@
 - **Definition of Ready**: task has FR refs, acceptance test named, and fits in ≤ 3 h.
 - **Definition of Done**: code + tests green locally · Pint/Larastan clean · translations EN & FR added · merged via PR with CI green · demo-able.
 
-## 2. Sprint 0 — Walking skeleton (setup, ~6 h)
+## 2. Sprint 0 — Walking skeleton (setup, ~6.5 h)
 
 **Goal:** everything risky about infrastructure is de-risked before feature work: repo, CI, Docker, and a deployed HTTPS "hello" page on the VPS.
 
@@ -68,7 +68,7 @@
 | 2.4 | `TriageJob`: retries/backoff, invalid-output retry-once, error branches | FR-2.2, NFR-2 | 2 h |
 | 2.5 | Confidence threshold routing + manual triage queue screen (S5) | FR-2.3, FR-1.5 | 1.5 h |
 | 2.6 | Settings page (S8): categories, threshold, model toggle, cost alarm | FR-6.2 | 2 h |
-| 2.7 | Golden set fixtures (30 items) + `ai:golden-run` + CI workflow (manual dispatch) | §4.7 | 1.5 h |
+| 2.7 | Golden set fixtures (30 items) + `ai:golden-run` + CI workflow (`workflow_dispatch` + weekly cron) | §4.7 | 1.5 h |
 | 2.8 | Re-run triage action + tests, checklist S2, demo | FR-2.5 | 0.5 h |
 
 **Ordered steps:** gateway first (2.1–2.2) so everything downstream is testable against the fake; then prompt/schema (2.3), job (2.4), routing (2.5), admin (2.6), regression harness (2.7).
@@ -76,7 +76,7 @@
 **Deliverables:** live triage on real tickets, manual queue, runtime settings, golden-set harness, first golden report.
 **Demo script:** new email → labels + confidences appear on the card · unplug the fake (simulate outage) → ticket still lands as `untriaged` · set threshold 0.99 → next ticket routes to manual queue · show `ai_calls` cost rows.
 **Exit gate:** TC-TRI-01…06, TC-INT-07, TC-ADM-01 green · one golden run executed and report committed · checklist S2 logged.
-**Cut list:** FR-2.6 tag suggestions · golden weekly cron (keep manual dispatch).
+**Cut list:** FR-2.6 tag suggestions. (The golden-set weekly cron stays — it is fully specified in TEST_PLAN §6 and DEPLOYMENT §5, costs ≈ €0.40/month, and is a deliberate part of the AI-regression story; do not cut it.)
 
 ## 5. Sprint 3 — Grounded drafts + human-in-the-loop (M3, ~12 h)
 
