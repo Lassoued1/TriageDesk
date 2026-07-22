@@ -23,9 +23,15 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
-        <env name="DB_CONNECTION" value="sqlite"/>
-        <env name="DB_DATABASE" value=":memory:"/>
-        <env name="DB_URL" value=""/>
+        <!-- Feature tests run against a real Postgres (TEST_PLAN.md §3.2):
+             jsonb columns and enum check constraints must be exercised for
+             real. `triagedesk_test` is created by docker/postgres-init.sql
+             locally and by the CI workflow. force="true" so the CI job's
+             DB_DATABASE=triagedesk (used for the standalone migrate check)
+             never leaks into the test run. -->
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_DATABASE" value="triagedesk_test" force="true"/>
+        <env name="DB_URL" value="" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

@@ -2,7 +2,7 @@
 
 TriageDesk is an AI-assisted customer-support helpdesk: PHP 8.3, Laravel 12, Livewire 3, PostgreSQL 16, Redis/Horizon, Claude API via the official `anthropic-ai/sdk`. It is a portfolio project — code quality is part of the product.
 
-**Current phase:** documentation complete, implementation not started (Sprint 0 pending — see `docs/SPRINTS.md`).
+**Current phase:** Sprint 1 — ticketing core, in progress (Sprint 0 walking skeleton done; see `docs/SPRINTS.md`).
 
 ## Read first, in this order
 
@@ -23,7 +23,7 @@ TriageDesk is an AI-assisted customer-support helpdesk: PHP 8.3, Laravel 12, Liv
 
 - `declare(strict_types=1)` in every file; final classes by default; PHP backed enums for all statuses/roles/priorities.
 - Formatting: Laravel Pint (run before committing). Static analysis: Larastan **level 8** — fix, don't baseline.
-- Tests: Pest 3. A task is not done without its tests. Feature tests name their requirement: `it('… (FR-1.4)')`. Never call the live Claude API in tests — bind `FakeClaudeGateway`. Golden-set runs (`ai:golden-run`) are CI-only, on demand.
+- Tests: Pest 3. A task is not done without its tests. Feature tests name their requirement: `it('… (FR-1.4)')`. Never call the live Claude API in tests — bind `FakeClaudeGateway`. Golden-set runs (`ai:golden-run`) are CI-only (scheduled weekly + on-demand `workflow_dispatch`/`run-golden` label), never on developer machines.
 - i18n: every user-facing string through translation keys; **add EN and FR together** (key-parity test TC-ADM-02 will fail otherwise).
 - Models/prices/caps live in `config/ai.php`; runtime-tunable settings in the `settings` table (FR-6.2). No hardcoded model IDs outside config.
 - Git: conventional commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`); branch per task `s<sprint>/<task-id>-slug` (e.g. `s1/t1.4-threading`); PRs must pass the quality stage.

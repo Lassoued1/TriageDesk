@@ -12,6 +12,9 @@ services:
       - "${DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Creates triagedesk_test on first init (see phpunit.xml). If pgdata
+      # already exists, run once: docker compose down -v && docker compose up -d
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/10-create-test-db.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-triagedesk} -d ${DB_DATABASE:-triagedesk}"]
       interval: 5s

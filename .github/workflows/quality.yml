@@ -83,6 +83,11 @@ jobs:
       - name: Migrate
         run: php artisan migrate --force
 
+      - name: Create test database
+        # phpunit.xml forces DB_DATABASE=triagedesk_test (TEST_PLAN §3.2);
+        # RefreshDatabase migrates it itself.
+        run: PGPASSWORD=secret psql -h 127.0.0.1 -U triagedesk -d triagedesk -c "CREATE DATABASE triagedesk_test;"
+
       - name: Pest
         run: vendor/bin/pest
 
