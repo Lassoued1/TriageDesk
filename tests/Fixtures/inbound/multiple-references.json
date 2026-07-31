@@ -1,0 +1,12 @@
+{
+    "FromFull": { "Email": "thread@example.com", "Name": "Long Thread" },
+    "Subject": "Re: Re: Ongoing issue",
+    "TextBody": "Still happening after the latest update.",
+    "HtmlBody": "",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-thread-005@example.com>" },
+        { "Name": "In-Reply-To", "Value": "<reply-agent-002@triagedesk.test>" },
+        { "Name": "References", "Value": "<a-001@example.com>\n <b-002@triagedesk.test>\t<reply-agent-002@triagedesk.test>" }
+    ],
+    "Attachments": []
+}

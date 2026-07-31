@@ -1,0 +1,10 @@
+{
+    "FromFull": { "Email": "office.manager@example.com", "Name": "Office Manager" },
+    "Subject": "Fwd: Invoice discrepancy from accounting",
+    "TextBody": "Forwarding this from our accountant.\n\n---------- Forwarded message ----------\nFrom: accounting@vendor.example\nSubject: Invoice discrepancy\n\nThe totals do not match the PO.",
+    "HtmlBody": "",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-fwd-006@example.com>" }
+    ],
+    "Attachments": []
+}

@@ -1,0 +1,10 @@
+{
+    "FromFull": { "Email": "entities@example.com", "Name": "Tom & Jerry Ltd" },
+    "Subject": "Terms &amp; conditions question",
+    "TextBody": "",
+    "HtmlBody": "<div><h1>Question</h1><p>Do your &laquo;terms &amp; conditions&raquo; cover&nbsp;refunds after 30&nbsp;days?</p><script>alert('x')</script></div>",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-entities-011@example.com>" }
+    ],
+    "Attachments": []
+}

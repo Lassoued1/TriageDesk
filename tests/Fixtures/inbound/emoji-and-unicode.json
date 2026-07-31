@@ -1,0 +1,10 @@
+{
+    "FromFull": { "Email": "global@example.jp", "Name": "山田太郎" },
+    "Subject": "請求について / Billing 🙏",
+    "TextBody": "こんにちは、請求書の件でご連絡しました。Thank you! 🙏",
+    "HtmlBody": "",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-yamada-014@example.jp>" }
+    ],
+    "Attachments": []
+}

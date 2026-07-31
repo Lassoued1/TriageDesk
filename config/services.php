@@ -20,6 +20,14 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    // Inbound-email intake (FR-1.1 / FR-1.7). Provider is swappable behind the
+    // App\Intake\Contracts\InboundMailDriver seam; the secret verifies webhook
+    // signatures. See SPECIFICATION.md §6.5.
+    'inbound_mail' => [
+        'driver' => env('INBOUND_MAIL_DRIVER', 'postmark'),
+        'secret' => env('INBOUND_WEBHOOK_SECRET'),
+    ],
+
     'resend' => [
         'key' => env('RESEND_API_KEY'),
     ],

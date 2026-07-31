@@ -1,0 +1,11 @@
+{
+    "FromFull": { "Email": "replier@example.com", "Name": "Dana Klein" },
+    "Subject": "Re: Your ticket has been received",
+    "TextBody": "Any update?\n\nOn Mon, Jul 21, 2026, Support wrote:\n> Thanks for reaching out, we will get back to you shortly.\n> --\n> TriageDesk Support",
+    "HtmlBody": "",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-dana-012@example.com>" },
+        { "Name": "In-Reply-To", "Value": "<reply-agent-003@triagedesk.test>" }
+    ],
+    "Attachments": []
+}

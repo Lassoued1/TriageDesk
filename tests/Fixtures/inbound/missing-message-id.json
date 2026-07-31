@@ -1,0 +1,10 @@
+{
+    "FromFull": { "Email": "no-headers@example.com", "Name": "Sam Client" },
+    "Subject": "Question about pricing",
+    "TextBody": "What is included in the Pro plan?",
+    "HtmlBody": "",
+    "Headers": [
+        { "Name": "Date", "Value": "Tue, 22 Jul 2026 11:02:00 +0000" }
+    ],
+    "Attachments": []
+}

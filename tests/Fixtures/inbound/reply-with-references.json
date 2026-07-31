@@ -1,0 +1,12 @@
+{
+    "FromFull": { "Email": "anna.muster@example.com", "Name": "Anna Muster" },
+    "Subject": "Re: Double charge on my June invoice",
+    "TextBody": "Thanks for looking into it — attaching the statement.\n\n> We are investigating your refund.",
+    "HtmlBody": "",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-anna-004@example.com>" },
+        { "Name": "In-Reply-To", "Value": "<reply-agent-001@triagedesk.test>" },
+        { "Name": "References", "Value": "<msg-anna-001@example.com> <reply-agent-001@triagedesk.test>" }
+    ],
+    "Attachments": []
+}

@@ -1,0 +1,17 @@
+{
+    "FromFull": { "Email": "receipts@example.com", "Name": "Priya Shah" },
+    "Subject": "Receipt attached",
+    "TextBody": "Please find my receipt attached.",
+    "HtmlBody": "",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-priya-008@example.com>" }
+    ],
+    "Attachments": [
+        {
+            "Name": "receipt.pdf",
+            "ContentType": "application/pdf",
+            "ContentLength": 12,
+            "Content": "JVBERi0xLjQK"
+        }
+    ]
+}

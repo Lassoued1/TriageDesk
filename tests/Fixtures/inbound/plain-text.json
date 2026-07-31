@@ -1,0 +1,11 @@
+{
+    "FromFull": { "Email": "anna.muster@example.com", "Name": "Anna Muster" },
+    "Subject": "Double charge on my June invoice",
+    "TextBody": "Hello,\n\nI was charged twice for my June subscription. Could you refund the extra charge?\n\nThanks,\nAnna",
+    "HtmlBody": "",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-anna-001@example.com>" },
+        { "Name": "Date", "Value": "Mon, 21 Jul 2026 09:14:00 +0000" }
+    ],
+    "Attachments": []
+}

@@ -1,0 +1,10 @@
+{
+    "FromFull": { "Email": "anonymous@example.com", "Name": "" },
+    "Subject": "App keeps crashing",
+    "TextBody": "The mobile app crashes on launch since the last update.",
+    "HtmlBody": "",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-anon-010@example.com>" }
+    ],
+    "Attachments": []
+}

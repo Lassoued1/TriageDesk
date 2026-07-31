@@ -1,0 +1,10 @@
+{
+    "FromFull": { "Email": "spaces@example.com", "Name": "Whitespace Only" },
+    "Subject": "    ",
+    "TextBody": "The subject line of this email is only whitespace.",
+    "HtmlBody": "",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-spaces-013@example.com>" }
+    ],
+    "Attachments": []
+}

@@ -1,0 +1,10 @@
+{
+    "FromFull": { "Email": "marco@example.org", "Name": "Marco Rossi" },
+    "Subject": "Cannot log in",
+    "TextBody": "",
+    "HtmlBody": "<html><body><p>Hi team,</p><p>I <strong>cannot log in</strong> since this morning &mdash; it says &quot;invalid token&quot;.</p><p>Regards,<br>Marco</p></body></html>",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-marco-002@example.org>" }
+    ],
+    "Attachments": []
+}

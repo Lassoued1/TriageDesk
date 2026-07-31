@@ -1,0 +1,5 @@
+{
+    "From": "barebones@example.com",
+    "Subject": "Minimal payload",
+    "TextBody": "This provider payload omits FromFull, Headers and Attachments entirely."
+}

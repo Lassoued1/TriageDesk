@@ -1,0 +1,10 @@
+{
+    "FromFull": { "Email": "quiet@example.com", "Name": "Quiet Customer" },
+    "Subject": "",
+    "TextBody": "No subject on this one, but I still need help resetting my password.",
+    "HtmlBody": "",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-quiet-009@example.com>" }
+    ],
+    "Attachments": []
+}

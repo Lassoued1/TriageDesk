@@ -1,0 +1,10 @@
+{
+    "FromFull": { "Email": "amelie@exemple.fr", "Name": "Amélie Dubois" },
+    "Subject": "Problème de facturation — prélèvement en double",
+    "TextBody": "Bonjour,\n\nJ'ai été prélevée deux fois ce mois-ci. Pouvez-vous régulariser rapidement, s'il vous plaît ?\n\nBien cordialement,\nAmélie",
+    "HtmlBody": "",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-amelie-007@exemple.fr>" }
+    ],
+    "Attachments": []
+}

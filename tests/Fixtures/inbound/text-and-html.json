@@ -1,0 +1,10 @@
+{
+    "FromFull": { "Email": "lena@example.net", "Name": "Lena Vogt" },
+    "Subject": "Feature request: dark mode",
+    "TextBody": "Would love a dark mode for the dashboard.",
+    "HtmlBody": "<p>Would love a <em>dark mode</em> for the dashboard.</p>",
+    "Headers": [
+        { "Name": "Message-ID", "Value": "<msg-lena-003@example.net>" }
+    ],
+    "Attachments": []
+}
