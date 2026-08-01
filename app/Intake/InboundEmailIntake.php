@@ -10,24 +10,32 @@ use App\Models\Ticket;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Turns a normalized inbound email into a persisted ticket + first customer
- * message. Intake never depends on the AI (invariant #2, FR-1.5): the ticket
- * lands as `new`, triage runs later and separately.
+ * Turns a normalized inbound email into a persisted ticket + customer message.
+ * Intake never depends on the AI (invariant #2, FR-1.5): a new ticket lands as
+ * `new`, triage runs later and separately.
  *
- * Task 1.4 adds threading here — matching a reply onto an existing ticket
- * instead of always opening a new one.
+ * A reply is threaded onto its existing ticket via {@see ThreadMatcher} (FR-1.4)
+ * rather than opening a duplicate.
  */
 final class InboundEmailIntake
 {
+    public function __construct(private readonly ThreadMatcher $matcher) {}
+
     public function record(InboundEmail $email): Ticket
     {
         return DB::transaction(function () use ($email): Ticket {
-            $ticket = Ticket::create([
-                'subject' => $email->resolvedSubject(),
-                'status' => TicketStatus::New,
-                'requester_name' => $email->fromName ?? $email->fromEmail,
-                'requester_email' => $email->fromEmail,
-            ]);
+            $ticket = $this->matcher->match($email);
+
+            if ($ticket === null) {
+                $ticket = Ticket::create([
+                    'subject' => $email->resolvedSubject(),
+                    'status' => TicketStatus::New,
+                    'requester_name' => $email->fromName ?? $email->fromEmail,
+                    'requester_email' => $email->fromEmail,
+                ]);
+            } else {
+                $this->reopen($ticket);
+            }
 
             $ticket->messages()->create([
                 'kind' => MessageKind::Customer,
@@ -41,5 +49,17 @@ final class InboundEmailIntake
 
             return $ticket;
         });
+    }
+
+    /**
+     * A customer reply revives a dormant conversation: `waiting`, `resolved` and
+     * `closed` tickets move back to `open` (TC-INT-05). Already-active tickets
+     * (`new`, `open`) keep their status.
+     */
+    private function reopen(Ticket $ticket): void
+    {
+        if (in_array($ticket->status, [TicketStatus::Waiting, TicketStatus::Resolved, TicketStatus::Closed], true)) {
+            $ticket->update(['status' => TicketStatus::Open]);
+        }
     }
 }
