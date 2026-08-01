@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use InvalidArgumentException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 final class AppServiceProvider extends ServiceProvider
 {
@@ -36,5 +37,17 @@ final class AppServiceProvider extends ServiceProvider
             'inbound-email',
             fn (Request $request) => Limit::perMinute(60)->by($request->ip() ?? 'unknown'),
         );
+
+        // REST API: 60 requests/min per token (§6.5), falling back to the user
+        // or IP when there is no personal access token (e.g. session-based tests).
+        RateLimiter::for('api', function (Request $request): Limit {
+            $token = $request->user()?->currentAccessToken();
+
+            $key = $token instanceof PersonalAccessToken
+                ? 'token:'.(string) $token->getKey()
+                : 'user:'.(string) ($request->user()?->getAuthIdentifier() ?? $request->ip() ?? 'unknown');
+
+            return Limit::perMinute(60)->by($key);
+        });
     }
 }
