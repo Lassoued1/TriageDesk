@@ -46,13 +46,16 @@ function signedBody(string $fixture): array
 
 function postInbound(string $body, ?string $signature): TestResponse
 {
-    $headers = ['Content-Type' => 'application/json', 'Accept' => 'application/json'];
+    // Headers go through the $server array (HTTP_* keys): the low-level call()
+    // helper does not apply withHeaders() defaults, so a custom header set that
+    // way never reaches the request.
+    $server = ['CONTENT_TYPE' => 'application/json', 'HTTP_ACCEPT' => 'application/json'];
 
     if ($signature !== null) {
-        $headers['X-Webhook-Signature'] = $signature;
+        $server['HTTP_X_WEBHOOK_SIGNATURE'] = $signature;
     }
 
-    return test()->withHeaders($headers)->call('POST', '/webhooks/inbound-email', [], [], [], [], $body);
+    return test()->call('POST', '/webhooks/inbound-email', [], [], [], $server, $body);
 }
 
 it('creates a ticket and customer message from a signed inbound email (FR-1.1)', function () {

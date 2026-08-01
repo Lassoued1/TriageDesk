@@ -39,11 +39,14 @@ function postInboundPayload(array $payload): TestResponse
     $body = (string) json_encode($payload);
     $signature = base64_encode(hash_hmac('sha256', $body, THREAD_SECRET, true));
 
-    return test()->withHeaders([
-        'Content-Type' => 'application/json',
-        'Accept' => 'application/json',
-        'X-Webhook-Signature' => $signature,
-    ])->call('POST', '/webhooks/inbound-email', [], [], [], [], $body);
+    // Headers go through the $server array (HTTP_* keys): the low-level call()
+    // helper does not apply withHeaders() defaults, so a custom header set that
+    // way never reaches the request.
+    return test()->call('POST', '/webhooks/inbound-email', [], [], [], [
+        'CONTENT_TYPE' => 'application/json',
+        'HTTP_ACCEPT' => 'application/json',
+        'HTTP_X_WEBHOOK_SIGNATURE' => $signature,
+    ], $body);
 }
 
 it('threads a reply onto the existing ticket via References and reopens it (TC-INT-05, FR-1.4)', function () {
