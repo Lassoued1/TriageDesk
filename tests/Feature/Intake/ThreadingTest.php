@@ -95,9 +95,12 @@ it('threads via the subject token when no threading headers are present (TC-INT-
         'Headers' => [],
     ])->assertOk();
 
+    // The factory ticket starts with no message, so after threading the reply
+    // it holds exactly one — and no duplicate ticket was opened.
     expect(Ticket::count())->toBe(1)
-        ->and($ticket->fresh()->messages()->count())->toBe(2)
-        ->and($ticket->fresh()->status)->toBe(TicketStatus::Open);
+        ->and($ticket->fresh()->messages()->count())->toBe(1)
+        ->and($ticket->fresh()->status)->toBe(TicketStatus::Open)
+        ->and($ticket->messages()->sole()->body_text)->toContain('Still stuck.');
 });
 
 it('opens a new ticket when nothing matches (TC-INT-06, FR-1.4)', function () {
