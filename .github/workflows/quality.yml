@@ -93,6 +93,11 @@ jobs:
 
   gitleaks:
     runs-on: ubuntu-latest
+    # gitleaks-action lists the PR's commits via the API on pull_request events;
+    # the default GITHUB_TOKEN needs pull-requests:read for that call (else 403).
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:

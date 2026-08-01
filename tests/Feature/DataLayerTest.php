@@ -115,6 +115,8 @@ it('round-trips jsonb payloads on activity_log and settings (SPEC §6.4)', funct
         'value' => ['threshold' => 0.7],
     ]);
 
-    expect($log->fresh()?->payload)->toBe(['from' => 'new', 'to' => 'open', 'nested' => ['a' => 1]])
-        ->and($setting->fresh()?->value)->toBe(['threshold' => 0.7]);
+    // toEqual, not toBe: jsonb does not preserve key insertion order, so the
+    // round-trip is asserted on content (==), not on ordering (===).
+    expect($log->fresh()?->payload)->toEqual(['from' => 'new', 'to' => 'open', 'nested' => ['a' => 1]])
+        ->and($setting->fresh()?->value)->toEqual(['threshold' => 0.7]);
 });
