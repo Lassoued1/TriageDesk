@@ -10,7 +10,15 @@
 <body class="h-full bg-gray-50 text-gray-900 antialiased dark:bg-gray-950 dark:text-gray-100">
     <header class="border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
         <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-            <a href="{{ route('dashboard') }}" class="font-semibold tracking-tight">TriageDesk</a>
+            <div class="flex items-center gap-6">
+                <a href="{{ route('dashboard') }}" class="font-semibold tracking-tight">TriageDesk</a>
+                @auth
+                    <nav class="flex items-center gap-4 text-sm">
+                        <a href="{{ route('board') }}" class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">{{ __('workspace.nav.board') }}</a>
+                        <a href="{{ route('tickets.index') }}" class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">{{ __('workspace.nav.list') }}</a>
+                    </nav>
+                @endauth
+            </div>
             @auth
                 <div class="flex items-center gap-3 text-sm">
                     <span class="text-gray-500 dark:text-gray-400">

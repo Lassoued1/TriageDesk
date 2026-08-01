@@ -6,6 +6,8 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\Webhooks\InboundEmailController;
 use App\Livewire\Auth\Login;
 use App\Livewire\Public\TicketForm;
+use App\Livewire\Workspace\KanbanBoard;
+use App\Livewire\Workspace\TicketList;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/dashboard');
@@ -24,7 +26,11 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
-    // Workspace placeholder — the kanban + list views land in tasks 1.7/1.8.
     Route::view('/dashboard', 'dashboard')->name('dashboard');
+
+    // Workspace (FR-3.1): Kanban board (S2) + filterable ticket list (S3).
+    Route::get('/board', KanbanBoard::class)->name('board');
+    Route::get('/tickets', TicketList::class)->name('tickets.index');
+
     Route::post('/logout', LogoutController::class)->name('logout');
 });
