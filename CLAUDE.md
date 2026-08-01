@@ -26,7 +26,7 @@ TriageDesk is an AI-assisted customer-support helpdesk: PHP 8.3, Laravel 12, Liv
 - Tests: Pest 3. A task is not done without its tests. Feature tests name their requirement: `it('… (FR-1.4)')`. Never call the live Claude API in tests — bind `FakeClaudeGateway`. Golden-set runs (`ai:golden-run`) are CI-only (scheduled weekly + on-demand `workflow_dispatch`/`run-golden` label), never on developer machines.
 - i18n: every user-facing string through translation keys; **add EN and FR together** (key-parity test TC-ADM-02 will fail otherwise).
 - Models/prices/caps live in `config/ai.php`; runtime-tunable settings in the `settings` table (FR-6.2). No hardcoded model IDs outside config.
-- Git: conventional commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`); branch per task `s<sprint>/<task-id>-slug` (e.g. `s1/t1.4-threading`); PRs must pass the quality stage.
+- Git: conventional commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`). Work directly on `main` — no per-task branches. The full test suite must pass locally before every push; the `quality` CI gate runs on each push to `main`.
 
 ## Commands (once scaffolded)
 
@@ -42,7 +42,7 @@ TriageDesk is an AI-assisted customer-support helpdesk: PHP 8.3, Laravel 12, Liv
 
 ## Definition of done (per task)
 
-Code + named tests green · Pint/Larastan clean · EN+FR translations · no invariant violated · relevant FR acceptance criteria demonstrably met · PR with CI green.
+Code + named tests green · Pint/Larastan clean · EN+FR translations · no invariant violated · relevant FR acceptance criteria demonstrably met · CI green on `main`.
 
 ## Specialised agents
 
