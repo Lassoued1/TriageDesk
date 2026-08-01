@@ -1,0 +1,115 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Livewire\Workspace;
+
+use App\Enums\Capability;
+use App\Enums\MessageKind;
+use App\Enums\TicketStatus;
+use App\Enums\UserRole;
+use App\Models\Ticket;
+use App\Models\User;
+use App\Support\TicketWorkflow;
+use Illuminate\Contracts\View\View;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Livewire\Attributes\Layout;
+use Livewire\Attributes\Validate;
+use Livewire\Component;
+
+/**
+ * S4 ticket detail (FR-3.2 / FR-3.5): conversation thread, triage panel, activity
+ * log, plus status change, assignment and internal notes. Viewing needs
+ * ViewTickets (guests included, read-only); every mutation needs
+ * ChangeStatusOrAssign (§6.7) and is enforced server-side.
+ */
+#[Layout('components.layouts.app')]
+final class TicketDetail extends Component
+{
+    use AuthorizesRequests;
+
+    public Ticket $ticket;
+
+    public string $statusValue = '';
+
+    public string $assigneeId = '';
+
+    #[Validate('required|string|max:5000')]
+    public string $note = '';
+
+    public function mount(Ticket $ticket): void
+    {
+        $this->ticket = $ticket;
+        $this->statusValue = $ticket->status->value;
+        $this->assigneeId = (string) ($ticket->assignee_id ?? '');
+    }
+
+    public function updatedStatusValue(string $value): void
+    {
+        $this->authorize(Capability::ChangeStatusOrAssign->value);
+
+        $target = TicketStatus::tryFrom($value);
+
+        if ($target === null) {
+            return;
+        }
+
+        app(TicketWorkflow::class)->transition($this->ticket, $target, $this->actor());
+    }
+
+    public function updatedAssigneeId(string $value): void
+    {
+        $this->authorize(Capability::ChangeStatusOrAssign->value);
+
+        $assignee = $value === '' ? null : User::find($value);
+
+        app(TicketWorkflow::class)->assign($this->ticket, $assignee, $this->actor());
+    }
+
+    public function assignToMe(): void
+    {
+        $this->authorize(Capability::ChangeStatusOrAssign->value);
+
+        $me = $this->actor();
+        app(TicketWorkflow::class)->assign($this->ticket, $me, $me);
+        $this->assigneeId = (string) $me->id;
+    }
+
+    public function addNote(): void
+    {
+        $this->authorize(Capability::ChangeStatusOrAssign->value);
+        $this->validate();
+
+        $this->ticket->messages()->create([
+            'kind' => MessageKind::InternalNote,
+            'author_id' => $this->actor()->id,
+            'body_text' => $this->note,
+        ]);
+
+        $this->note = '';
+    }
+
+    public function render(): View
+    {
+        return view('livewire.workspace.ticket-detail', [
+            'messages' => $this->ticket->messages()->with('author')->oldest()->get(),
+            'activities' => $this->ticket->activities()->with('user')->latest()->get(),
+            'statuses' => TicketStatus::cases(),
+            'agents' => User::query()
+                ->whereIn('role', [UserRole::Admin->value, UserRole::Agent->value])
+                ->orderBy('name')
+                ->get(),
+        ]);
+    }
+
+    private function actor(): User
+    {
+        $user = auth()->user();
+
+        if (! $user instanceof User) {
+            abort(403);
+        }
+
+        return $user;
+    }
+}

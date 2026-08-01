@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\MessageKind;
 use Database\Factories\MessageFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -67,5 +68,17 @@ final class Message extends Model
     public function attachments(): HasMany
     {
         return $this->hasMany(Attachment::class);
+    }
+
+    /**
+     * Messages that may reach the customer — everything except internal notes,
+     * which are staff-only (FR-3.2). Outbound paths must scope through this so an
+     * internal note can never be sent.
+     *
+     * @param  Builder<Message>  $query
+     */
+    public function scopeCustomerFacing(Builder $query): void
+    {
+        $query->whereIn('kind', [MessageKind::Customer->value, MessageKind::AgentReply->value]);
     }
 }

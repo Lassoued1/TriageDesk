@@ -71,7 +71,9 @@
             <tbody class="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-gray-900">
                 @forelse ($tickets as $ticket)
                     <tr wire:key="row-{{ $ticket->id }}">
-                        <td class="max-w-xs truncate px-3 py-2 font-medium">{{ $ticket->subject }}</td>
+                        <td class="max-w-xs truncate px-3 py-2 font-medium">
+                            <a href="{{ route('tickets.show', $ticket) }}" class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">{{ $ticket->subject }}</a>
+                        </td>
                         <td class="px-3 py-2 text-gray-600 dark:text-gray-400">{{ $ticket->requester_name }}</td>
                         <td class="px-3 py-2">{{ __('workspace.status.'.$ticket->status->value) }}</td>
                         <td class="px-3 py-2">{{ $ticket->priority ? __('workspace.priority.'.$ticket->priority->value) : '—' }}</td>

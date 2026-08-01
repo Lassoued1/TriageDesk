@@ -7,6 +7,8 @@ namespace App\Livewire\Workspace;
 use App\Enums\Capability;
 use App\Enums\TicketStatus;
 use App\Models\Ticket;
+use App\Models\User;
+use App\Support\TicketWorkflow;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Collection;
@@ -34,11 +36,13 @@ final class KanbanBoard extends Component
             return;
         }
 
-        $ticket = Ticket::findOrFail($ticketId);
+        $actor = auth()->user();
 
-        if ($ticket->status !== $target) {
-            $ticket->update(['status' => $target]);
+        if (! $actor instanceof User) {
+            abort(403);
         }
+
+        app(TicketWorkflow::class)->transition(Ticket::findOrFail($ticketId), $target, $actor);
     }
 
     public function render(): View
