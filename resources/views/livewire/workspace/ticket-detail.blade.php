@@ -36,6 +36,19 @@
                             <time>{{ $message->created_at?->diffForHumans() }}</time>
                         </div>
                         <p class="whitespace-pre-wrap text-sm text-gray-800 dark:text-gray-200">{{ $message->body_text }}</p>
+
+                        @if ($message->attachments->isNotEmpty())
+                            <ul class="mt-3 space-y-1 border-t border-gray-100 pt-2 text-xs dark:border-gray-800">
+                                @foreach ($message->attachments as $attachment)
+                                    <li>
+                                        <a href="{{ route('attachments.download', $attachment) }}" class="text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
+                                            📎 {{ $attachment->filename }}
+                                        </a>
+                                        <span class="text-gray-400">({{ number_format($attachment->size_bytes / 1024, 1) }} KB)</span>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
                     </div>
                 @empty
                     <p class="text-sm text-gray-400 dark:text-gray-600">{{ __('workspace.detail.no_messages') }}</p>

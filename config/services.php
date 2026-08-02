@@ -26,6 +26,8 @@ return [
     'inbound_mail' => [
         'driver' => env('INBOUND_MAIL_DRIVER', 'postmark'),
         'secret' => env('INBOUND_WEBHOOK_SECRET'),
+        // Per-file attachment cap (FR-1.6): 10 MB by default.
+        'max_attachment_bytes' => (int) env('INBOUND_MAX_ATTACHMENT_BYTES', 10 * 1024 * 1024),
     ],
 
     'resend' => [

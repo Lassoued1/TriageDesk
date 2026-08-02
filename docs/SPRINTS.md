@@ -137,7 +137,11 @@
 > Filled in at the end of each sprint — keep 3 lines each: what worked / what didn't / one change for next sprint. Manual-checklist results (TEST_PLAN §8) are logged here too.
 
 - **S0 —** _pending_
-- **S1 —** _pending_
+- **S1 —** _Done (109 tests / 376 assertions green on Postgres; Pint + Larastan clean)._
+  - **Worked:** DB-less unit tests (parser, thread matcher, permission matrix) gave instant local signal; three intake channels share one persistence path (`InboundEmailIntake`) and status/assignment changes share `TicketWorkflow`, so auditing (FR-3.5) is guaranteed in one place.
+  - **Didn't:** working without a local database early hid feature-test defects (test webhook header signing, `jsonb` key ordering) until CI — several avoidable round-trips.
+  - **Change:** local Docker Postgres up + full `pest` run before every push, adopted mid-sprint; trunk-based on `main` (no more stacked branches).
+  - **Checklist S1 (TEST_PLAN §8):** email/form/API intake → all persist as `new` ✅ · reply threads in (TC-INT-05/06) ✅ · kanban drag persists + logs (TC-WSP-01/06) ✅ · activity log filled ✅ · attachments stored + capped (TC-INT-08) ✅ · _agent-cannot-open-settings: deferred — the Settings screen lands in S2 (task 2.6); the `ManageSettings` capability is already enforced and covered by TC-SEC-01._
 - **S2 —** _pending_
 - **S3 —** _pending_
 - **S4 —** _pending_

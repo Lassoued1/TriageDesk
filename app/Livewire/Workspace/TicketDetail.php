@@ -92,7 +92,7 @@ final class TicketDetail extends Component
     public function render(): View
     {
         return view('livewire.workspace.ticket-detail', [
-            'messages' => $this->ticket->messages()->with('author')->oldest()->get(),
+            'messages' => $this->ticket->messages()->with(['author', 'attachments'])->oldest()->get(),
             'activities' => $this->ticket->activities()->with('user')->latest()->get(),
             'statuses' => TicketStatus::cases(),
             'agents' => User::query()

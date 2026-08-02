@@ -6,8 +6,11 @@ namespace App\Intake;
 
 use App\Enums\MessageKind;
 use App\Enums\TicketStatus;
+use App\Models\Message;
 use App\Models\Ticket;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Turns a normalized inbound email into a persisted ticket + customer message.
@@ -37,7 +40,7 @@ final class InboundEmailIntake
                 $this->reopen($ticket);
             }
 
-            $ticket->messages()->create([
+            $message = $ticket->messages()->create([
                 'kind' => MessageKind::Customer,
                 'author_id' => null,
                 'from_email' => $email->fromEmail,
@@ -47,8 +50,60 @@ final class InboundEmailIntake
                 'in_reply_to' => $email->inReplyTo,
             ]);
 
+            $this->storeAttachments($message, $email->attachments);
+
             return $ticket;
         });
+    }
+
+    /**
+     * Persist each attachment's bytes to disk and its metadata to the thread
+     * (FR-1.6). Files over the per-file cap are dropped, never the ticket:
+     * intake stays resilient (invariant #2). The declared size is ignored; the
+     * decoded byte length is authoritative.
+     *
+     * @param  list<InboundAttachment>  $attachments
+     */
+    private function storeAttachments(Message $message, array $attachments): void
+    {
+        $cap = $this->maxAttachmentBytes();
+
+        foreach ($attachments as $attachment) {
+            $binary = base64_decode($attachment->contentBase64, true);
+
+            if ($binary === false) {
+                continue;
+            }
+
+            $size = strlen($binary);
+
+            if ($size === 0 || $size > $cap) {
+                continue;
+            }
+
+            $path = sprintf(
+                'attachments/%s/%s-%s',
+                $message->ticket_id,
+                (string) Str::ulid(),
+                basename($attachment->filename),
+            );
+
+            Storage::put($path, $binary);
+
+            $message->attachments()->create([
+                'filename' => $attachment->filename,
+                'mime' => $attachment->contentType,
+                'size_bytes' => $size,
+                'path' => $path,
+            ]);
+        }
+    }
+
+    private function maxAttachmentBytes(): int
+    {
+        $cap = config('services.inbound_mail.max_attachment_bytes');
+
+        return is_int($cap) ? $cap : 10 * 1024 * 1024;
     }
 
     /**

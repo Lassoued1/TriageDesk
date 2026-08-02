@@ -2,7 +2,7 @@
 
 TriageDesk is an AI-assisted customer-support helpdesk: PHP 8.3, Laravel 12, Livewire 3, PostgreSQL 16, Redis/Horizon, Claude API via the official `anthropic-ai/sdk`. It is a portfolio project — code quality is part of the product.
 
-**Current phase:** Sprint 1 — ticketing core, in progress (Sprint 0 walking skeleton done; see `docs/SPRINTS.md`).
+**Current phase:** Sprint 1 (ticketing core) done — three intake channels, threading, kanban, ticket detail, roles. **Next: Sprint 2 — AI triage pipeline.** See `docs/SPRINTS.md`.
 
 ## Read first, in this order
 

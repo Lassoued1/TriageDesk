@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
 
 /*
@@ -128,4 +129,44 @@ it('rate-limits the inbound webhook (TC-SEC-03, FR-1.7)', function () {
     postInbound($body, $signature)->assertOk();
     postInbound($body, $signature)->assertOk();
     postInbound($body, $signature)->assertStatus(429);
+});
+
+it('stores an inbound attachment on disk and in the thread (TC-INT-08, FR-1.6)', function () {
+    Storage::fake();
+    [$body, $signature] = signedBody('with-attachment');
+
+    postInbound($body, $signature)->assertOk();
+
+    $attachment = Message::sole()->attachments()->sole();
+
+    expect($attachment->filename)->toBe('receipt.pdf')
+        ->and($attachment->mime)->toBe('application/pdf')
+        ->and($attachment->size_bytes)->toBe(strlen((string) base64_decode('JVBERi0xLjQK', true)));
+
+    Storage::assertExists($attachment->path);
+});
+
+it('drops an attachment over the size cap but still records the ticket (TC-INT-08, FR-1.6)', function () {
+    Storage::fake();
+    config()->set('services.inbound_mail.max_attachment_bytes', 4);
+
+    $payload = [
+        'FromFull' => ['Email' => 'big@example.com', 'Name' => 'Big Sender'],
+        'Subject' => 'Oversized attachment',
+        'TextBody' => 'See attached.',
+        'Headers' => [],
+        'Attachments' => [[
+            'Name' => 'big.bin',
+            'ContentType' => 'application/octet-stream',
+            'ContentLength' => 100,
+            'Content' => base64_encode('well over the four byte cap'),
+        ]],
+    ];
+    $body = (string) json_encode($payload);
+    $signature = base64_encode(hash_hmac('sha256', $body, INBOUND_SECRET, true));
+
+    postInbound($body, $signature)->assertOk();
+
+    expect(Ticket::count())->toBe(1)
+        ->and(Message::sole()->attachments()->count())->toBe(0);
 });

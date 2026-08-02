@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\DownloadAttachmentController;
 use App\Http\Controllers\Webhooks\InboundEmailController;
 use App\Livewire\Auth\Login;
 use App\Livewire\Public\TicketForm;
@@ -34,6 +35,8 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/tickets', TicketList::class)->name('tickets.index');
     // Ticket detail (S4): thread, notes, activity, assignment (FR-3.2 / FR-3.5).
     Route::get('/tickets/{ticket}', TicketDetail::class)->name('tickets.show');
+    // Attachment download (FR-1.6) — private disk, served behind auth.
+    Route::get('/attachments/{attachment}', DownloadAttachmentController::class)->name('attachments.download');
 
     Route::post('/logout', LogoutController::class)->name('logout');
 });
