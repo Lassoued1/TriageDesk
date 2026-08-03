@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Providers;
 
 use App\Ai\ClaudeGateway;
+use App\Ai\CostCalculator;
+use App\Ai\LoggingClaudeGateway;
 use App\Ai\SdkClaudeGateway;
 use App\Intake\Contracts\InboundMailDriver;
 use App\Intake\Drivers\PostmarkInboundDriver;
@@ -31,13 +33,25 @@ final class AppServiceProvider extends ServiceProvider
             };
         });
 
-        // Single Claude seam (invariant #3). Prod resolves the SDK-backed
+        // Cost accounting (§4.6): fixed USD prices + rate from config/ai.php.
+        $this->app->singleton(CostCalculator::class, function (): CostCalculator {
+            $prices = config('ai.prices');
+
+            return new CostCalculator(
+                is_array($prices) ? $prices : [],
+                (float) config('ai.usd_eur_rate'),
+            );
+        });
+
+        // Single Claude seam (invariant #3), always behind the logging decorator
+        // so every call writes an ai_calls row (FR-2.4). Prod wraps the SDK
         // gateway; tests bind App\Ai\FakeClaudeGateway instead (TEST_PLAN §3.3).
         // Lazy singleton: the SDK client is only built when first resolved.
-        $this->app->singleton(
-            ClaudeGateway::class,
-            fn (): ClaudeGateway => SdkClaudeGateway::fromApiKey((string) config('services.anthropic.key')),
-        );
+        $this->app->singleton(ClaudeGateway::class, function (): ClaudeGateway {
+            $inner = SdkClaudeGateway::fromApiKey((string) config('services.anthropic.key'));
+
+            return new LoggingClaudeGateway($inner, $this->app->make(CostCalculator::class));
+        });
     }
 
     public function boot(): void
