@@ -52,6 +52,11 @@ return [
     // overrides land in the settings table in task 2.6 (FR-6.2).
     'confidence_threshold' => (float) env('TRIAGEDESK_CONFIDENCE_THRESHOLD', 0.70),
 
+    // ai:golden-run spends real tokens, so it only runs unattended in CI
+    // (CLAUDE.md, §4.7). Resolved here rather than through env() at call time so
+    // the guard survives config caching. Elsewhere it needs an explicit --force.
+    'golden_run_allowed' => filter_var(env('CI', false), FILTER_VALIDATE_BOOL),
+
     // Daily AI-cost alarm in euros (§7.1, FR-6.2). Sized as a tripwire: normal
     // demo spend is ~€0.03-0.10/day, so €1 fires at ~10x normal. Admin-
     // overridable at runtime through the settings table.

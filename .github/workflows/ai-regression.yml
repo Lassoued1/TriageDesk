@@ -1,0 +1,102 @@
+name: ai-regression
+
+# Golden-set regression (SPEC §4.7, TEST_PLAN §6). This workflow spends real
+# tokens, so it is deliberately kept off the merge gate: on demand, weekly, or
+# on a PR explicitly labelled `run-golden`.
+on:
+  workflow_dispatch:
+  schedule:
+    # Mondays 06:00 UTC — one run/week, ≈30 triage calls, negligible cost.
+    - cron: '0 6 * * 1'
+  pull_request:
+    types: [labeled, synchronize]
+
+concurrency:
+  group: ai-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  golden:
+    # On PRs, only when the `run-golden` label is present; the other triggers
+    # always run.
+    if: >-
+      github.event_name != 'pull_request' ||
+      contains(github.event.pull_request.labels.*.name, 'run-golden')
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: triagedesk
+          POSTGRES_USER: triagedesk
+          POSTGRES_PASSWORD: secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U triagedesk -d triagedesk"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      CI: 'true'
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_DATABASE: triagedesk
+      DB_USERNAME: triagedesk
+      DB_PASSWORD: secret
+      # Every call is logged to ai_calls (FR-2.4), hence the database above.
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_CI }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo_pgsql, pgsql, mbstring, intl, bcmath, zip, sodium
+          coverage: none
+          tools: composer:v2
+
+      - name: Cache Composer dependencies
+        uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Prepare application
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Fail fast without an API key
+        # A missing secret would otherwise surface as 30 identical auth errors.
+        run: |
+          if [ -z "${ANTHROPIC_API_KEY}" ]; then
+            echo "::error::ANTHROPIC_API_KEY_CI secret is not set — cannot run the golden set."
+            exit 1
+          fi
+
+      - name: Migrate
+        run: php artisan migrate --force
+
+      - name: Run golden set
+        run: php artisan ai:golden-run --report=golden-report.md
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-report
+          path: golden-report.md
+
+      - name: Summarise in the run
+        if: always()
+        run: cat golden-report.md >> "$GITHUB_STEP_SUMMARY"
