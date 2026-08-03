@@ -13,6 +13,7 @@ use App\Enums\TriageOutcome;
 use App\Models\Category;
 use App\Models\Ticket;
 use App\Models\TriageResult;
+use App\Support\Settings;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
@@ -95,7 +96,9 @@ final class TriageTicket implements ShouldQueue
             return;
         }
 
-        $threshold = (float) config('ai.confidence_threshold');
+        // Read at run time, not at dispatch: an admin change applies to the very
+        // next job without a redeploy (FR-6.2, TC-ADM-01).
+        $threshold = app(Settings::class)->confidenceThreshold();
         $minConfidence = $payload->minConfidence();
 
         if ($minConfidence < $threshold) {

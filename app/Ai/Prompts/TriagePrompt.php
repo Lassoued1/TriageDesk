@@ -8,6 +8,7 @@ use App\Ai\StructuredRequest;
 use App\Enums\AiCallPurpose;
 use App\Enums\Sentiment;
 use App\Enums\TicketPriority;
+use App\Support\Settings;
 use InvalidArgumentException;
 
 /**
@@ -34,7 +35,9 @@ final class TriagePrompt
         }
 
         return new StructuredRequest(
-            model: (string) config('ai.models.triage'),
+            // Runtime-overridable so the admin model toggle applies without a
+            // redeploy (FR-6.2, TC-ADM-01).
+            model: app(Settings::class)->triageModel(),
             system: self::system(),
             userContent: self::userContent($subject, $body),
             schema: self::schema($categorySlugs),

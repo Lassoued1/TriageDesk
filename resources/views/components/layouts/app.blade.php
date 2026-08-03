@@ -17,6 +17,9 @@
                         <a href="{{ route('board') }}" class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">{{ __('workspace.nav.board') }}</a>
                         <a href="{{ route('tickets.index') }}" class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">{{ __('workspace.nav.list') }}</a>
                         <a href="{{ route('triage.queue') }}" class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">{{ __('workspace.nav.triage_queue') }}</a>
+                        @can('manage_settings')
+                            <a href="{{ route('settings') }}" class="text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100">{{ __('workspace.nav.settings') }}</a>
+                        @endcan
                     </nav>
                 @endauth
             </div>

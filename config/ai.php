@@ -20,8 +20,8 @@ return [
     // Model per task. Triage may be routed to Haiku via the admin toggle (2.6);
     // Opus 4.8 is the default cost/quality choice (§4.2).
     'models' => [
-        'triage' => env('AI_TRIAGE_MODEL', 'claude-opus-4-8'),
-        'draft' => env('AI_DRAFT_MODEL', 'claude-opus-4-8'),
+        'triage' => env('TRIAGEDESK_TRIAGE_MODEL', 'claude-opus-4-8'),
+        'draft' => env('TRIAGEDESK_DRAFT_MODEL', 'claude-opus-4-8'),
     ],
 
     // Output token caps (§4.6): triage stays terse, drafts are longer.
@@ -52,10 +52,16 @@ return [
     // overrides land in the settings table in task 2.6 (FR-6.2).
     'confidence_threshold' => (float) env('TRIAGEDESK_CONFIDENCE_THRESHOLD', 0.70),
 
+    // Daily AI-cost alarm in euros (§7.1, FR-6.2). Sized as a tripwire: normal
+    // demo spend is ~€0.03-0.10/day, so €1 fires at ~10x normal. Admin-
+    // overridable at runtime through the settings table.
+    'daily_cost_alarm_eur' => (float) env('TRIAGEDESK_DAILY_COST_ALARM_EUR', 1),
+
     // Fixed USD->EUR rate (§4.6): a versioned config constant, not a live FX
-    // lookup, so cost computation stays deterministic. As of 2026-08-03.
-    // Changing it is a reviewed config edit; the drift a fixed rate accumulates
-    // is an accepted trade-off for a demo cost dashboard.
-    'usd_eur_rate' => (float) env('AI_USD_EUR_RATE', 0.92),
+    // lookup and deliberately not env-tunable, so cost computation stays
+    // deterministic and reviewable. As of 2026-08-03. Changing it is a config
+    // edit like any other; the drift a fixed rate accumulates against the
+    // market is an accepted trade-off for a demo cost dashboard.
+    'usd_eur_rate' => 0.92,
 
 ];

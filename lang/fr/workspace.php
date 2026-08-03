@@ -8,6 +8,7 @@ return [
         'board' => 'Tableau',
         'list' => 'Tickets',
         'triage_queue' => 'File de triage',
+        'settings' => 'Paramètres',
     ],
     'board' => [
         'title' => 'Tableau',

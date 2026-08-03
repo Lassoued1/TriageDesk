@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\DownloadAttachmentController;
 use App\Http\Controllers\Webhooks\InboundEmailController;
+use App\Livewire\Admin\SettingsPage;
 use App\Livewire\Auth\Login;
 use App\Livewire\Public\TicketForm;
 use App\Livewire\Workspace\KanbanBoard;
@@ -40,6 +41,11 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/tickets/{ticket}', TicketDetail::class)->name('tickets.show');
     // Attachment download (FR-1.6) — private disk, served behind auth.
     Route::get('/attachments/{attachment}', DownloadAttachmentController::class)->name('attachments.download');
+
+    // Settings (S8): runtime-tunable configuration, admins only (FR-6.2 / §6.7).
+    Route::get('/settings', SettingsPage::class)
+        ->middleware('can:manage_settings')
+        ->name('settings');
 
     Route::post('/logout', LogoutController::class)->name('logout');
 });
