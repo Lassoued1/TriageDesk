@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Enums\MessageKind;
 use App\Enums\TicketStatus;
+use App\Jobs\TriageTicket;
 use App\Models\Message;
 use App\Models\Ticket;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -31,6 +32,11 @@ const INBOUND_SECRET = 'test-secret';
 beforeEach(function () {
     config()->set('services.inbound_mail.driver', 'postmark');
     config()->set('services.inbound_mail.secret', INBOUND_SECRET);
+
+    // These tests are about intake alone. Triage is queued here just as it is in
+    // production (a worker, not the request); its own behaviour is covered by
+    // TriageTicketTest and IntakeSurvivesAiOutageTest.
+    Queue::fake([TriageTicket::class]);
 });
 
 /**

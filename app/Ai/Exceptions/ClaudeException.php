@@ -16,6 +16,12 @@ use RuntimeException;
 abstract class ClaudeException extends RuntimeException
 {
     /**
+     * The ai_calls row logged for the failed call (FR-2.4), set by
+     * LoggingClaudeGateway so callers can link their audit rows to it.
+     */
+    public ?string $aiCallId = null;
+
+    /**
      * Whether re-issuing the same request could plausibly succeed.
      *
      * Transient conditions (rate limits, 5xx) are retryable; contract and

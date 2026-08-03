@@ -6,6 +6,7 @@ namespace App\Intake;
 
 use App\Enums\MessageKind;
 use App\Enums\TicketStatus;
+use App\Jobs\TriageTicket;
 use App\Models\Message;
 use App\Models\Ticket;
 use Illuminate\Support\Facades\DB;
@@ -26,7 +27,7 @@ final class InboundEmailIntake
 
     public function record(InboundEmail $email): Ticket
     {
-        return DB::transaction(function () use ($email): Ticket {
+        $ticket = DB::transaction(function () use ($email): Ticket {
             $ticket = $this->matcher->match($email);
 
             if ($ticket === null) {
@@ -54,6 +55,13 @@ final class InboundEmailIntake
 
             return $ticket;
         });
+
+        // Triage runs after the ticket is safely committed and never inside the
+        // transaction: intake must succeed even if every AI call fails
+        // (invariant #2, FR-1.5).
+        TriageTicket::dispatch($ticket->id)->afterCommit();
+
+        return $ticket;
     }
 
     /**

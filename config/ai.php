@@ -47,6 +47,11 @@ return [
         ],
     ],
 
+    // Minimum field confidence required to apply triage labels (FR-2.3). Below
+    // this, the ticket is flagged for manual triage instead of guessing. Admin
+    // overrides land in the settings table in task 2.6 (FR-6.2).
+    'confidence_threshold' => (float) env('TRIAGEDESK_CONFIDENCE_THRESHOLD', 0.70),
+
     // Fixed USD->EUR rate (§4.6): a versioned config constant, not a live FX
     // lookup, so cost computation stays deterministic. As of 2026-08-03.
     // Changing it is a reviewed config edit; the drift a fixed rate accumulates

@@ -36,34 +36,37 @@ final class LoggingClaudeGateway implements ClaudeGateway
         try {
             $result = $this->inner->structured($request);
         } catch (InvalidStructuredOutputException $e) {
-            $this->record($request, AiCallStatus::InvalidOutput, $this->elapsedMs($startedAt), null, null);
+            $e->aiCallId = $this->record($request, AiCallStatus::InvalidOutput, $this->elapsedMs($startedAt), null, null);
             throw $e;
         } catch (RefusalException $e) {
-            $this->record($request, AiCallStatus::Refusal, $this->elapsedMs($startedAt), null, null);
+            $e->aiCallId = $this->record($request, AiCallStatus::Refusal, $this->elapsedMs($startedAt), null, null);
             throw $e;
         } catch (ClaudeException $e) {
-            $this->record($request, AiCallStatus::Error, $this->elapsedMs($startedAt), null, $this->errorCode($e));
+            $e->aiCallId = $this->record($request, AiCallStatus::Error, $this->elapsedMs($startedAt), null, $this->errorCode($e));
             throw $e;
         }
 
-        $this->record($request, AiCallStatus::Ok, $this->elapsedMs($startedAt), $result->usage, null);
+        $callId = $this->record($request, AiCallStatus::Ok, $this->elapsedMs($startedAt), $result->usage, null);
 
-        return $result;
+        return $result->withAiCallId($callId);
     }
 
+    /**
+     * @return string the id of the ai_calls row written for this call
+     */
     private function record(
         StructuredRequest $request,
         AiCallStatus $status,
         int $latencyMs,
         ?Usage $usage,
         ?string $errorCode,
-    ): void {
+    ): string {
         $inputTokens = $usage->inputTokens ?? 0;
         $outputTokens = $usage->outputTokens ?? 0;
         $cacheReadTokens = $usage->cacheReadInputTokens ?? 0;
         $cacheWriteTokens = $usage->cacheCreationInputTokens ?? 0;
 
-        AiCall::create([
+        $call = AiCall::create([
             'purpose' => $request->purpose,
             'model' => $request->model,
             'input_tokens' => $inputTokens,
@@ -81,6 +84,8 @@ final class LoggingClaudeGateway implements ClaudeGateway
             'status' => $status,
             'error_code' => $errorCode,
         ]);
+
+        return $call->id;
     }
 
     private function elapsedMs(int $startedAt): int
