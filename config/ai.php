@@ -1,0 +1,56 @@
+<?php
+
+declare(strict_types=1);
+
+/*
+|--------------------------------------------------------------------------
+| AI configuration (SPECIFICATION.md §4.2 / §4.6)
+|--------------------------------------------------------------------------
+|
+| Model IDs, token caps and pricing live here — never hardcoded in code
+| (CLAUDE.md). Prices are per-MTok in USD (Anthropic's billing currency) and
+| converted to euros with a fixed, documented rate so cost_eur is deterministic
+| and unit-testable. Admin-tunable overrides (model toggle, threshold, alarm)
+| land in the settings table in task 2.6 (FR-6.2).
+|
+*/
+
+return [
+
+    // Model per task. Triage may be routed to Haiku via the admin toggle (2.6);
+    // Opus 4.8 is the default cost/quality choice (§4.2).
+    'models' => [
+        'triage' => env('AI_TRIAGE_MODEL', 'claude-opus-4-8'),
+        'draft' => env('AI_DRAFT_MODEL', 'claude-opus-4-8'),
+    ],
+
+    // Output token caps (§4.6): triage stays terse, drafts are longer.
+    'max_tokens' => [
+        'triage' => 1000,
+        'draft' => 2000,
+    ],
+
+    // Per-MTok prices in USD, keyed by model id. cache_read is billed at 0.1x
+    // base input, cache_write (5-minute) at 1.25x (Anthropic pricing).
+    'prices' => [
+        'claude-opus-4-8' => [
+            'input' => 5.0,
+            'output' => 25.0,
+            'cache_read' => 0.5,
+            'cache_write' => 6.25,
+        ],
+        'claude-haiku-4-5' => [
+            'input' => 1.0,
+            'output' => 5.0,
+            'cache_read' => 0.1,
+            'cache_write' => 1.25,
+        ],
+    ],
+
+    // Fixed USD->EUR rate (§4.6): a versioned config constant, not a live FX
+    // lookup, so cost computation stays deterministic. As of 2026-08-03.
+    // Changing it is a reviewed config edit; the drift a fixed rate accumulates
+    // is an accepted trade-off for a demo cost dashboard.
+    'usd_eur_rate' => (float) env('AI_USD_EUR_RATE', 0.92),
+
+];
