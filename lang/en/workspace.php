@@ -7,6 +7,7 @@ return [
     'nav' => [
         'board' => 'Board',
         'list' => 'Tickets',
+        'triage_queue' => 'Triage queue',
     ],
     'board' => [
         'title' => 'Board',
@@ -73,5 +74,22 @@ return [
         'status_changed' => 'changed status: :from → :to',
         'assigned' => 'changed the assignee',
         'unassigned' => 'unassigned the ticket',
+        'manually_triaged' => 'triaged the ticket manually',
+    ],
+    // S5 manual triage queue (FR-1.5 / FR-2.3).
+    'triage_queue' => [
+        'title' => 'Manual triage queue',
+        'subtitle' => 'Tickets the AI could not label confidently. Review the suggestion, then apply the labels.',
+        'empty' => 'Nothing waiting — every ticket has been triaged.',
+        'no_suggestion' => 'No suggestion: triage never returned a usable result.',
+        'choose' => 'Choose…',
+        'apply' => 'Apply labels',
+        'incomplete' => 'Pick both a category and a priority.',
+        'outcome' => [
+            'low_confidence' => 'Low confidence',
+            'invalid_output' => 'Invalid output',
+            'failed' => 'Triage failed',
+            'applied' => 'Applied',
+        ],
     ],
 ];

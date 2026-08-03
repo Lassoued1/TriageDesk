@@ -147,6 +147,8 @@
                                     {{ __('workspace.activity.assigned') }}
                                 @elseif ($activity->event === 'unassigned')
                                     {{ __('workspace.activity.unassigned') }}
+                                @elseif ($activity->event === 'manually_triaged')
+                                    {{ __('workspace.activity.manually_triaged') }}
                                 @else
                                     {{ $activity->event }}
                                 @endif

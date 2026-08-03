@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -98,5 +99,22 @@ final class Ticket extends Model
     public function activities(): HasMany
     {
         return $this->hasMany(ActivityLog::class);
+    }
+
+    /** @return HasMany<TriageResult, $this> */
+    public function triageResults(): HasMany
+    {
+        return $this->hasMany(TriageResult::class);
+    }
+
+    /**
+     * The most recent triage run — what the manual queue (S5) explains itself
+     * with: the outcome and, for a low-confidence run, the scores.
+     *
+     * @return HasOne<TriageResult, $this>
+     */
+    public function latestTriageResult(): HasOne
+    {
+        return $this->hasOne(TriageResult::class)->latestOfMany();
     }
 }

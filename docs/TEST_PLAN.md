@@ -61,7 +61,7 @@ Naming convention: feature tests reference the requirement — e.g. `it('appends
 | FR-1.2 web form | TC-INT-03 form creates ticket + honeypot/rate limit | Feature |
 | FR-1.3 API create | TC-INT-04 token auth, 201 contract, 422 validation | Feature |
 | FR-1.4 threading | TC-INT-05 match via References · TC-INT-06 fallback subject token; no match → new ticket | Feature |
-| FR-1.5 AI-independent intake | TC-INT-07 gateway throwing → ticket persisted `untriaged` + in manual queue | Feature |
+| FR-1.5 AI-independent intake | TC-INT-07 gateway throwing → ticket persisted unlabelled, `needs_manual_triage` + in manual queue | Feature |
 | FR-1.6 attachments | TC-INT-08 stored, size cap enforced | Feature |
 | FR-1.7 abuse protection | TC-SEC-02 webhook signature · TC-SEC-03 rate limits | Feature |
 | FR-2.1 triage fields | TC-TRI-01 all five fields persisted from structured output | Feature |
@@ -103,7 +103,7 @@ then no new ticket is created, the message is appended to the ticket, and its st
 **TC-INT-07 — AI down never blocks intake (FR-1.5 / NFR-2)**
 Given `FakeClaudeGateway` configured to always throw `InternalServerException`,
 when a ticket arrives by any channel,
-then the webhook/form/API still answers 2xx, the ticket exists with status `untriaged`, appears in the manual queue (S5), and the triage job has recorded 3 failed attempts with backoff.
+then the webhook/form/API still answers 2xx, the ticket exists unlabelled with status `new` and `needs_manual_triage = true`, appears in the manual queue (S5), and the triage job has recorded 3 failed attempts with backoff.
 
 **TC-TRI-02/03 — Invalid structured output (FR-2.2)**
 Given the fake returns malformed JSON once then a valid payload,
@@ -165,7 +165,7 @@ Tickets older than `TRIAGEDESK_RETENTION_DAYS` are purged by the scheduled comma
 ## 8. Manual verification checklists (sprint exit)
 
 **S1 — Ticketing core**: create ticket via email fixture, form, API → all appear; reply email lands in-thread; kanban drag persists; agent cannot open settings; activity log filled.
-**S2 — Triage**: new ticket labelled < 30 s locally; kill the fake key → ticket still created (`untriaged`); lower threshold to 0.99 → everything routes manual; `ai_calls` visible in DB with cost > 0.
+**S2 — Triage**: new ticket labelled < 30 s locally; kill the fake key → ticket still created (unlabelled, `needs_manual_triage`); lower threshold to 0.99 → everything routes manual; `ai_calls` visible in DB with cost > 0.
 **S3 — Drafts**: draft streams visibly; citations listed and clickable; FR ticket → FR draft; delete all articles → ungrounded banner; send → Mailpit (local) shows the email; edited send lowers acceptance rate.
 **S4 — Launch**: dashboards match seeded expectations (spot-check 3 numbers by SQL); SLA badge counts down; locale switch flips whole UI; guest can browse but every mutating control is disabled; `demo:reset` restores counts; Lighthouse a11y ≥ 90; stopwatch protocol on the deployed instance (NFR-1).
 

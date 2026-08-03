@@ -7,6 +7,7 @@ return [
     'nav' => [
         'board' => 'Tableau',
         'list' => 'Tickets',
+        'triage_queue' => 'File de triage',
     ],
     'board' => [
         'title' => 'Tableau',
@@ -73,5 +74,22 @@ return [
         'status_changed' => 'a changé le statut : :from → :to',
         'assigned' => 'a changé le responsable',
         'unassigned' => 'a retiré l’attribution',
+        'manually_triaged' => 'a trié le ticket manuellement',
+    ],
+    // File de triage manuel S5 (FR-1.5 / FR-2.3).
+    'triage_queue' => [
+        'title' => 'File de triage manuel',
+        'subtitle' => 'Tickets que l’IA n’a pas pu qualifier avec assez de certitude. Vérifiez la suggestion, puis appliquez les libellés.',
+        'empty' => 'Rien en attente — tous les tickets sont triés.',
+        'no_suggestion' => 'Aucune suggestion : le triage n’a jamais renvoyé de résultat exploitable.',
+        'choose' => 'Choisir…',
+        'apply' => 'Appliquer les libellés',
+        'incomplete' => 'Choisissez une catégorie et une priorité.',
+        'outcome' => [
+            'low_confidence' => 'Confiance faible',
+            'invalid_output' => 'Sortie invalide',
+            'failed' => 'Échec du triage',
+            'applied' => 'Appliqué',
+        ],
     ],
 ];

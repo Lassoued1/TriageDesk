@@ -8,6 +8,7 @@ use App\Http\Controllers\Webhooks\InboundEmailController;
 use App\Livewire\Auth\Login;
 use App\Livewire\Public\TicketForm;
 use App\Livewire\Workspace\KanbanBoard;
+use App\Livewire\Workspace\ManualTriageQueue;
 use App\Livewire\Workspace\TicketDetail;
 use App\Livewire\Workspace\TicketList;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,8 @@ Route::middleware('auth')->group(function (): void {
     // Workspace (FR-3.1): Kanban board (S2) + filterable ticket list (S3).
     Route::get('/board', KanbanBoard::class)->name('board');
     Route::get('/tickets', TicketList::class)->name('tickets.index');
+    // Manual triage queue (S5): untriaged + low-confidence tickets (FR-1.5 / FR-2.3).
+    Route::get('/triage-queue', ManualTriageQueue::class)->name('triage.queue');
     // Ticket detail (S4): thread, notes, activity, assignment (FR-3.2 / FR-3.5).
     Route::get('/tickets/{ticket}', TicketDetail::class)->name('tickets.show');
     // Attachment download (FR-1.6) — private disk, served behind auth.
