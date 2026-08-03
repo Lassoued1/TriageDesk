@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Ai\ClaudeGateway;
+use App\Ai\SdkClaudeGateway;
 use App\Intake\Contracts\InboundMailDriver;
 use App\Intake\Drivers\PostmarkInboundDriver;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -28,6 +30,14 @@ final class AppServiceProvider extends ServiceProvider
                 default => throw new InvalidArgumentException("Unsupported inbound mail driver [{$driver}]."),
             };
         });
+
+        // Single Claude seam (invariant #3). Prod resolves the SDK-backed
+        // gateway; tests bind App\Ai\FakeClaudeGateway instead (TEST_PLAN §3.3).
+        // Lazy singleton: the SDK client is only built when first resolved.
+        $this->app->singleton(
+            ClaudeGateway::class,
+            fn (): ClaudeGateway => SdkClaudeGateway::fromApiKey((string) config('services.anthropic.key')),
+        );
     }
 
     public function boot(): void

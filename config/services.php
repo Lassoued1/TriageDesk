@@ -20,6 +20,12 @@ return [
         'key' => env('POSTMARK_API_KEY'),
     ],
 
+    // Claude API credential (SPECIFICATION.md §4.1). Secret via env only,
+    // never committed. All calls go through App\Ai\ClaudeGateway.
+    'anthropic' => [
+        'key' => env('ANTHROPIC_API_KEY'),
+    ],
+
     // Inbound-email intake (FR-1.1 / FR-1.7). Provider is swappable behind the
     // App\Intake\Contracts\InboundMailDriver seam; the secret verifies webhook
     // signatures. See SPECIFICATION.md §6.5.
