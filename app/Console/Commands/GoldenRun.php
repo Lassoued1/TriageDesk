@@ -84,6 +84,19 @@ final class GoldenRun extends Command
         $this->line($score->summaryLine());
         $this->components->info("Report written to {$reportPath}");
 
+        // Accuracy thresholds stay advisory (TEST_PLAN §6): a regression shows up
+        // in the report but never blocks a build. A total wipe-out is different —
+        // if not a single item scored, every Claude call failed (auth, credit,
+        // schema), which is an outright failure, not a regression to note.
+        if ($score->scored() === 0) {
+            $this->components->error(
+                'Every golden item failed — no item scored. The Claude pipeline is broken '
+                .'(auth, credit, or request), not merely regressed. See the failures table.'
+            );
+
+            return self::FAILURE;
+        }
+
         // Advisory only (TEST_PLAN §6): a regression is visible in the report and
         // the summary, but never blocks a build.
         return self::SUCCESS;
@@ -105,7 +118,7 @@ final class GoldenRun extends Command
             $result = $gateway->structured($prompt->build($item['subject'], $item['body'], $categories));
             $payload = TriagePayload::fromArray($result->data, $categories);
         } catch (ClaudeException $e) {
-            $score->recordFailure($item, $e::class);
+            $score->recordFailure($item, $e::class, $e->getMessage());
 
             return;
         }

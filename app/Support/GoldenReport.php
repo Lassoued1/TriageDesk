@@ -177,12 +177,34 @@ final class GoldenReport
             return '';
         }
 
-        $rows = ['## Failures', '', '| Item | Error |', '|---|---|'];
+        $rows = ['## Failures', '', '| Item | Error | Message |', '|---|---|---|'];
 
         foreach ($failures as $failure) {
-            $rows[] = sprintf('| %s | `%s` |', $failure['id'], $failure['error']);
+            $rows[] = sprintf(
+                '| %s | `%s` | %s |',
+                $failure['id'],
+                $failure['error'],
+                $this->cell($failure['message']),
+            );
         }
 
         return implode("\n", $rows)."\n";
+    }
+
+    /**
+     * Flatten an exception message into a single Markdown table cell: strip
+     * newlines, neutralise pipes, and cap the length so a verbose API error
+     * (e.g. a JSON-schema rejection) stays readable in the report.
+     */
+    private function cell(string $message): string
+    {
+        $flat = trim((string) preg_replace('/\s+/', ' ', $message));
+        $flat = str_replace('|', '\\|', $flat);
+
+        if (mb_strlen($flat) > 300) {
+            $flat = mb_substr($flat, 0, 297).'…';
+        }
+
+        return $flat === '' ? '—' : $flat;
     }
 }

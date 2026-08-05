@@ -28,7 +28,7 @@ final class GoldenScore
 
     private int $scored = 0;
 
-    /** @var list<array{id: string, error: string}> */
+    /** @var list<array{id: string, error: string, message: string}> */
     private array $failures = [];
 
     /** @var list<array{id: string, field: string, expected: string, actual: string, confidence: float}> */
@@ -105,9 +105,9 @@ final class GoldenScore
     /**
      * @param  array{id: string}  $item
      */
-    public function recordFailure(array $item, string $error): void
+    public function recordFailure(array $item, string $error, string $message = ''): void
     {
-        $this->failures[] = ['id' => $item['id'], 'error' => $error];
+        $this->failures[] = ['id' => $item['id'], 'error' => $error, 'message' => $message];
     }
 
     public function addCost(float $eur): void
@@ -205,7 +205,7 @@ final class GoldenScore
         return $this->misses;
     }
 
-    /** @return list<array{id: string, error: string}> */
+    /** @return list<array{id: string, error: string, message: string}> */
     public function failures(): array
     {
         return $this->failures;

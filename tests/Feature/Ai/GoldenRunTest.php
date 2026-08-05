@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Ai\ClaudeGateway;
+use App\Ai\Exceptions\ClientErrorException;
 use App\Ai\Exceptions\TransientServerException;
 use App\Ai\FakeClaudeGateway;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -148,6 +149,25 @@ it('records a failed call without aborting the run (§4.1)', function () {
     expect($written)->toContain('## Failures')
         ->and($written)->toContain('g01')
         ->and($written)->toContain('| Items scored | 1 |');
+});
+
+it('fails the run and surfaces the error when every item fails (§4.7)', function () {
+    // A broken credential fails all 30 calls the same way; a "SUCCESS" run with
+    // zero scored items would hide it. The command must exit non-zero and the
+    // report must carry the underlying message, not just the exception class.
+    app()->instance(ClaudeGateway::class, (new FakeClaudeGateway)
+        ->alwaysThrow(new ClientErrorException('invalid x-api-key')));
+
+    $file = goldenFile([goldenItem('g01', 'billing'), goldenItem('g02', 'billing')]);
+    $report = tempnam(sys_get_temp_dir(), 'report').'.md';
+
+    $this->artisan('ai:golden-run', ['--force' => true, '--file' => $file, '--report' => $report])
+        ->assertExitCode(1);
+
+    expect((string) file_get_contents($report))
+        ->toContain('## Failures')
+        ->toContain('ClientErrorException')
+        ->toContain('invalid x-api-key');
 });
 
 it('fails cleanly on an empty golden set', function () {
