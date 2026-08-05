@@ -67,6 +67,8 @@ return [
         'assign_to_me' => 'Assign to me',
         'triage' => 'Triage',
         'not_triaged' => 'Not triaged yet.',
+        'rerun_triage' => 'Re-run triage',
+        'triage_rerun_queued' => 'Triage queued — labels refresh in a moment.',
         'sentiment' => 'Sentiment',
         'activity' => 'Activity',
         'no_activity' => 'No activity yet.',
@@ -76,6 +78,7 @@ return [
         'assigned' => 'changed the assignee',
         'unassigned' => 'unassigned the ticket',
         'manually_triaged' => 'triaged the ticket manually',
+        'triage_rerun' => 're-ran triage',
     ],
     // S5 manual triage queue (FR-1.5 / FR-2.3).
     'triage_queue' => [

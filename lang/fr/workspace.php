@@ -67,6 +67,8 @@ return [
         'assign_to_me' => 'M’attribuer',
         'triage' => 'Tri',
         'not_triaged' => 'Pas encore trié.',
+        'rerun_triage' => 'Relancer le triage',
+        'triage_rerun_queued' => 'Triage relancé — les libellés se rafraîchissent dans un instant.',
         'sentiment' => 'Sentiment',
         'activity' => 'Activité',
         'no_activity' => 'Aucune activité pour l’instant.',
@@ -76,6 +78,7 @@ return [
         'assigned' => 'a changé le responsable',
         'unassigned' => 'a retiré l’attribution',
         'manually_triaged' => 'a trié le ticket manuellement',
+        'triage_rerun' => 'a relancé le triage',
     ],
     // File de triage manuel S5 (FR-1.5 / FR-2.3).
     'triage_queue' => [

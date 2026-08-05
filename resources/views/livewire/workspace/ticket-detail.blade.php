@@ -128,6 +128,24 @@
                 @else
                     <p class="text-sm text-gray-400 dark:text-gray-600">{{ __('workspace.detail.not_triaged') }}</p>
                 @endif
+
+                @if (session('triage-rerun'))
+                    <p class="mt-3 rounded-md border border-green-300 bg-green-50 px-2 py-1 text-xs text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
+                        {{ session('triage-rerun') }}
+                    </p>
+                @endif
+
+                {{-- Re-run after new details arrive (FR-2.5) --}}
+                @can('rerun_triage')
+                    <button
+                        wire:click="rerunTriage"
+                        wire:loading.attr="disabled"
+                        type="button"
+                        class="mt-3 rounded-md border border-indigo-600 px-3 py-1.5 text-xs font-medium text-indigo-600 hover:bg-indigo-50 disabled:opacity-50 dark:text-indigo-400 dark:hover:bg-indigo-950/40"
+                    >
+                        {{ __('workspace.detail.rerun_triage') }}
+                    </button>
+                @endcan
             </div>
 
             {{-- Activity log --}}
@@ -149,6 +167,8 @@
                                     {{ __('workspace.activity.unassigned') }}
                                 @elseif ($activity->event === 'manually_triaged')
                                     {{ __('workspace.activity.manually_triaged') }}
+                                @elseif ($activity->event === 'triage_rerun')
+                                    {{ __('workspace.activity.triage_rerun') }}
                                 @else
                                     {{ $activity->event }}
                                 @endif

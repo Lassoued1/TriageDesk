@@ -74,7 +74,7 @@
 **Ordered steps:** gateway first (2.1–2.2) so everything downstream is testable against the fake; then prompt/schema (2.3), job (2.4), routing (2.5), admin (2.6), regression harness (2.7).
 
 **Deliverables:** live triage on real tickets, manual queue, runtime settings, golden-set harness, first golden report.
-**Demo script:** new email → labels + confidences appear on the card · unplug the fake (simulate outage) → ticket still lands as `untriaged` · set threshold 0.99 → next ticket routes to manual queue · show `ai_calls` cost rows.
+**Demo script:** new email → labels + confidences appear on the card · unplug the fake (simulate outage) → ticket still lands unlabelled and flagged `needs_manual_triage` · set threshold 0.99 in S8 → next ticket routes to the manual queue · show `ai_calls` cost rows.
 **Exit gate:** TC-TRI-01…06, TC-INT-07, TC-ADM-01 green · one golden run executed and report committed · checklist S2 logged.
 **Cut list:** FR-2.6 tag suggestions. (The golden-set weekly cron stays — it is fully specified in TEST_PLAN §6 and DEPLOYMENT §5, costs ≈ €0.40/month, and is a deliberate part of the AI-regression story; do not cut it.)
 
@@ -142,6 +142,11 @@
   - **Didn't:** working without a local database early hid feature-test defects (test webhook header signing, `jsonb` key ordering) until CI — several avoidable round-trips.
   - **Change:** local Docker Postgres up + full `pest` run before every push, adopted mid-sprint; trunk-based on `main` (no more stacked branches).
   - **Checklist S1 (TEST_PLAN §8):** email/form/API intake → all persist as `new` ✅ · reply threads in (TC-INT-05/06) ✅ · kanban drag persists + logs (TC-WSP-01/06) ✅ · activity log filled ✅ · attachments stored + capped (TC-INT-08) ✅ · _agent-cannot-open-settings: deferred — the Settings screen lands in S2 (task 2.6); the `ManageSettings` capability is already enforced and covered by TC-SEC-01._
-- **S2 —** _pending_
+- **S2 —** _Code complete (190 tests / 625 assertions green on Postgres; Pint + Larastan clean). Exit gate open on the golden run — see below._
+  - **Worked:** decorating the gateway rather than calling the logger from each caller made "every AI call is logged" (invariant #3, FR-2.4) structurally true — the fake gets the same treatment as the SDK, which is what made TC-TRI-05 and the re-run audit testable at all. Keeping scoring (`GoldenScore`) and cost (`CostCalculator`) as pure classes let the regression harness and the euro maths be tested without spending a token.
+  - **Didn't:** three defects only surfaced because a tool caught them, not because a test did — `env()` read outside `config/` would have silently disabled the golden-run guard under a cached config, the model env vars read `AI_*` instead of the documented `TRIAGEDESK_*` (so they did nothing), and dispatching triage from intake broke a Sprint 1 test that had been passing by luck, with no fake bound. Nothing outside `App\Ai` had been stopping a test from reaching the live API.
+  - **Change:** `Tests\TestCase` now binds an unscripted `FakeClaudeGateway` by default, so an unexpected AI call fails loudly instead of going to the network (TEST_PLAN §3.3 rule 2 is now enforced, not merely intended).
+  - **Checklist S2 (TEST_PLAN §8):** kill the key → ticket still created unlabelled + `needs_manual_triage` ✅ (TC-INT-07, automated) · threshold to 0.99 → everything routes manual ✅ (TC-TRI-04 + the S8 screen, TC-ADM-01) · _new ticket labelled < 30 s and `ai_calls` cost > 0: **pending** — both need a live API call, which has not happened yet._
+  - **Exit-gate status:** TC-TRI-01…06 ✅ · TC-INT-07 ✅ · TC-ADM-01 ✅ · **golden run: not yet executed** — `ai:golden-run` is CI-only and needs the `ANTHROPIC_API_KEY_CI` secret; the `ai-regression` workflow must be dispatched and its report committed before S2 can be called closed. Until then `App\Ai\SdkClaudeGateway` has never made a real call: it is type-checked against the SDK but unexercised.
 - **S3 —** _pending_
 - **S4 —** _pending_

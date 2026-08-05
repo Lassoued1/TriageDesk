@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Version** | 0.1 · 2026-07-18 |
-| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v0.4 |
+| **Version** | 0.2 · 2026-08-03 |
+| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v0.6 |
 | **Scope** | All verification activities: automated tests, AI regression, manual checks, quality gates |
 
 ---
@@ -142,7 +142,7 @@ Tickets older than `TRIAGEDESK_RETENTION_DAYS` are purged by the scheduled comma
 
 ## 6. Golden set (AI regression, SPEC §4.7)
 
-- **Location & format**: `tests/Fixtures/golden/tickets.jsonl` — one JSON object per line: `{id, subject, body, expected: {category, priority, sentiment, language}}`.
+- **Location & format**: `tests/Fixtures/golden/tickets.jsonl` — one JSON object per line: `{id, subject, body, expected: {category, priority, sentiment, language}}`, plus an optional `"ambiguous": true` marking the deliberately vague items. The marker is what makes the calibration check below runnable: without it the runner cannot tell which items are *expected* to come back uncertain.
 - **Composition (30 items)**: all categories ≥ 5 each · ~60 % FR / 40 % EN · ≥ 6 negative-sentiment · 3 deliberately ambiguous (expected low confidence).
 - **Runner**: `php artisan ai:golden-run` executes the real triage pipeline against the live API, writes `storage/golden-report.md` with per-field accuracy, macro accuracy, and confidence calibration (accuracy within confidence buckets 0.7–0.8/0.8–0.9/0.9–1.0).
 - **CI**: dedicated `ai-regression` workflow — `workflow_dispatch` + weekly cron + PRs labelled `run-golden`. Requires the `ANTHROPIC_API_KEY_CI` secret; report uploaded as a build artifact and summarised in the PR. **Advisory thresholds**: category accuracy < 85 % or priority accuracy < 75 % ⇒ warning banner in the report; ambiguous items must yield min-confidence < threshold (calibration check).

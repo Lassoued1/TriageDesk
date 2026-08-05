@@ -8,6 +8,7 @@ use App\Enums\Capability;
 use App\Enums\MessageKind;
 use App\Enums\TicketStatus;
 use App\Enums\UserRole;
+use App\Jobs\TriageTicket;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Support\TicketWorkflow;
@@ -73,6 +74,30 @@ final class TicketDetail extends Component
         $me = $this->actor();
         app(TicketWorkflow::class)->assign($this->ticket, $me, $me);
         $this->assigneeId = (string) $me->id;
+    }
+
+    /**
+     * Re-run triage by hand, e.g. after the customer added details (FR-2.5).
+     * The job is idempotent: it replaces the labels and writes a fresh
+     * triage_results row plus a new ai_calls entry (TC-TRI-06).
+     */
+    public function rerunTriage(): void
+    {
+        $this->authorize(Capability::RerunTriage->value);
+
+        $actor = $this->actor();
+
+        $this->ticket->activities()->create([
+            'user_id' => $actor->id,
+            'event' => 'triage_rerun',
+            'payload' => [],
+        ]);
+
+        TriageTicket::dispatch($this->ticket->id);
+
+        $this->ticket->refresh();
+
+        session()->flash('triage-rerun', __('workspace.detail.triage_rerun_queued'));
     }
 
     public function addNote(): void
