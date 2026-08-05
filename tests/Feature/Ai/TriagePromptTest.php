@@ -69,6 +69,46 @@ it('requires value and confidence on every labelled field (FR-2.1)', function ()
     }
 });
 
+it('carries no schema keyword structured outputs rejects (§4.3)', function () {
+    // Numeric and string constraints (minimum, maxLength, pattern…) are not
+    // supported by structured outputs, and the PHP SDK forwards them verbatim,
+    // so one of these keys makes the API reject every triage request. That only
+    // shows up on a live call — hence this test.
+    $forbidden = ['minimum', 'maximum', 'exclusiveMinimum', 'exclusiveMaximum', 'multipleOf',
+        'minLength', 'maxLength', 'pattern', 'minItems', 'maxItems', 'uniqueItems'];
+
+    $walk = function (array $node) use (&$walk, $forbidden): void {
+        foreach ($node as $key => $value) {
+            expect($forbidden)->not->toContain((string) $key);
+
+            if (is_array($value)) {
+                $walk($value);
+            }
+        }
+    };
+
+    $walk(app(TriagePrompt::class)->build('s', 'b', ['billing'])->schema);
+});
+
+it('closes every object in the schema (§4.3)', function () {
+    // additionalProperties:false is mandatory on every object, not just the root.
+    $schema = app(TriagePrompt::class)->build('s', 'b', ['billing'])->schema;
+
+    $objects = function (array $node) use (&$objects): void {
+        if (($node['type'] ?? null) === 'object') {
+            expect($node)->toHaveKey('additionalProperties', false);
+        }
+
+        foreach ($node as $value) {
+            if (is_array($value)) {
+                $objects($value);
+            }
+        }
+    };
+
+    $objects($schema);
+});
+
 it('refuses to build without any active categories', function () {
     expect(fn () => app(TriagePrompt::class)->build('s', 'b', []))
         ->toThrow(InvalidArgumentException::class);

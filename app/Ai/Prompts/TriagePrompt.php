@@ -141,15 +141,19 @@ final class TriagePrompt
     }
 
     /**
+     * Structured outputs reject numeric constraints (`minimum`/`maximum`/
+     * `multipleOf`), so the 0..1 bound is stated in the description and
+     * enforced application-side in TriagePayload rather than in the schema.
+     * The Python and TypeScript SDKs strip those keys before sending; the PHP
+     * SDK does not, so leaving them here makes the API reject every request.
+     *
      * @return array<string, mixed>
      */
     private static function confidence(): array
     {
         return [
             'type' => 'number',
-            'minimum' => 0,
-            'maximum' => 1,
-            'description' => 'Calibrated confidence from 0 to 1.',
+            'description' => 'Calibrated confidence, a number between 0 and 1 inclusive.',
         ];
     }
 }
