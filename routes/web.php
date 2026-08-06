@@ -8,6 +8,8 @@ use App\Http\Controllers\RerunTriageController;
 use App\Http\Controllers\Webhooks\InboundEmailController;
 use App\Livewire\Admin\SettingsPage;
 use App\Livewire\Auth\Login;
+use App\Livewire\Knowledge\ArticleEditor;
+use App\Livewire\Knowledge\ArticleIndex;
 use App\Livewire\Public\TicketForm;
 use App\Livewire\Workspace\KanbanBoard;
 use App\Livewire\Workspace\ManualTriageQueue;
@@ -44,6 +46,14 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/tickets/{ticket}/triage', RerunTriageController::class)->name('tickets.triage');
     // Attachment download (FR-1.6) — private disk, served behind auth.
     Route::get('/attachments/{attachment}', DownloadAttachmentController::class)->name('attachments.download');
+
+    // Articles (S6): the help-centre corpus drafts are grounded in (FR-4.1).
+    // Agents manage them too, so the gate is manage_articles, not manage_settings.
+    Route::middleware('can:manage_articles')->group(function (): void {
+        Route::get('/articles', ArticleIndex::class)->name('articles.index');
+        Route::get('/articles/create', ArticleEditor::class)->name('articles.create');
+        Route::get('/articles/{article}/edit', ArticleEditor::class)->name('articles.edit');
+    });
 
     // Settings (S8): runtime-tunable configuration, admins only (FR-6.2 / §6.7).
     Route::get('/settings', SettingsPage::class)

@@ -8,6 +8,7 @@ return [
         'board' => 'Board',
         'list' => 'Tickets',
         'triage_queue' => 'Triage queue',
+        'articles' => 'Articles',
         'settings' => 'Settings',
     ],
     'board' => [

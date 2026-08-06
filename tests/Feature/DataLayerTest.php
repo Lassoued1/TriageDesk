@@ -8,6 +8,7 @@ use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Enums\UserRole;
 use App\Models\ActivityLog;
+use App\Models\Article;
 use App\Models\Attachment;
 use App\Models\CannedResponse;
 use App\Models\Category;
@@ -44,6 +45,7 @@ it('persists every core entity through its factory (SPEC §6.4)', function () {
         CannedResponse::factory()->create(),
         ActivityLog::factory()->create(),
         Setting::factory()->create(),
+        Article::factory()->create(),
     ];
 
     foreach ($models as $model) {
