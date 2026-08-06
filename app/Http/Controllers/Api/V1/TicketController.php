@@ -8,6 +8,7 @@ use App\Enums\MessageKind;
 use App\Enums\TicketStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreTicketRequest;
+use App\Jobs\TriageTicket;
 use App\Models\Ticket;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,10 @@ final class TicketController extends Controller
                 'from_email' => $data['requester']['email'],
                 'body_text' => $data['message'],
             ]);
+
+            // Triage every new ticket whatever the channel (FR-2.1); queued
+            // after commit so intake never depends on the AI (FR-1.5).
+            TriageTicket::dispatch($ticket->id)->afterCommit();
 
             return $ticket;
         });

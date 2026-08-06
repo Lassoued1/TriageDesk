@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 use App\Enums\MessageKind;
 use App\Enums\TicketStatus;
+use App\Jobs\TriageTicket;
 use App\Livewire\Public\TicketForm;
 use App\Models\Ticket;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 
 /*
@@ -21,6 +23,13 @@ use Livewire\Livewire;
 */
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    // These tests are about intake alone. Triage is queued here just as it is
+    // in production (a worker, not the request); that it fires on this channel
+    // is asserted by TriageDispatchTest.
+    Queue::fake([TriageTicket::class]);
+});
 
 it('renders the public ticket form (FR-1.2)', function () {
     $this->get('/contact')

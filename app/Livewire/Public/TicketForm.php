@@ -6,6 +6,7 @@ namespace App\Livewire\Public;
 
 use App\Enums\MessageKind;
 use App\Enums\TicketStatus;
+use App\Jobs\TriageTicket;
 use App\Models\Ticket;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -74,6 +75,10 @@ final class TicketForm extends Component
                 'from_email' => $this->email,
                 'body_text' => $this->message,
             ]);
+
+            // Triage every new ticket whatever the channel (FR-2.1); queued
+            // after commit so intake never depends on the AI (FR-1.5).
+            TriageTicket::dispatch($ticket->id)->afterCommit();
         });
 
         $this->submitted = true;

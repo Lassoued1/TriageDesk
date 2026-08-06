@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 use App\Enums\MessageKind;
 use App\Enums\TicketStatus;
+use App\Jobs\TriageTicket;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\RateLimiter;
 use Laravel\Sanctum\Sanctum;
 
@@ -24,6 +26,13 @@ use Laravel\Sanctum\Sanctum;
 */
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    // These tests are about intake alone. Triage is queued here just as it is
+    // in production (a worker, not the request); that it fires on this channel
+    // is asserted by TriageDispatchTest.
+    Queue::fake([TriageTicket::class]);
+});
 
 /**
  * @param  array<string, mixed>  $overrides
