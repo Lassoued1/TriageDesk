@@ -9,6 +9,7 @@ use App\Enums\MessageKind;
 use App\Enums\TicketStatus;
 use App\Enums\UserRole;
 use App\Jobs\TriageTicket;
+use App\Models\DraftCitation;
 use App\Models\Ticket;
 use App\Models\User;
 use App\Support\TicketWorkflow;
@@ -116,7 +117,17 @@ final class TicketDetail extends Component
 
     public function render(): View
     {
+        // The draft panel is seeded server-side so a reload shows the last
+        // draft and its citations; live updates arrive over SSE, not Livewire.
+        $draft = $this->ticket->latestReplyDraft()->with('citations')->first();
+
         return view('livewire.workspace.ticket-detail', [
+            'draft' => $draft,
+            'citations' => $draft?->citations->map(fn (DraftCitation $citation): array => [
+                'id' => (string) $citation->article_id,
+                'title' => $citation->article_title,
+                'score' => round($citation->score, 3),
+            ])->all() ?? [],
             'messages' => $this->ticket->messages()->with(['author', 'attachments'])->oldest()->get(),
             'activities' => $this->ticket->activities()->with('user')->latest()->get(),
             'statuses' => TicketStatus::cases(),

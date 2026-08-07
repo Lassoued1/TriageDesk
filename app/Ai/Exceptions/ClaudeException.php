@@ -32,4 +32,16 @@ abstract class ClaudeException extends RuntimeException
     {
         return false;
     }
+
+    /**
+     * Stable machine-readable code for this failure.
+     *
+     * Written to ai_calls.error_code (§6.4) and sent to the browser in the SSE
+     * `error` event (§6.5), so it lives on the exception rather than being
+     * mapped separately in each place and drifting.
+     */
+    public function errorCode(): string
+    {
+        return 'error';
+    }
 }

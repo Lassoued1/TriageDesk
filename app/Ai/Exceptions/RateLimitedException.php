@@ -22,4 +22,9 @@ final class RateLimitedException extends ClaudeException
     {
         return true;
     }
+
+    public function errorCode(): string
+    {
+        return 'rate_limited';
+    }
 }

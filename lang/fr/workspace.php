@@ -97,4 +97,20 @@ return [
             'applied' => 'Appliqué',
         ],
     ],
+    'draft' => [
+        // S4 éditeur de brouillon (FR-4.3 à 4.6).
+        'title' => 'Brouillon de réponse IA',
+        'generate' => 'Rédiger une réponse',
+        'regenerate' => 'Rédiger à nouveau',
+        'streaming' => 'Rédaction…',
+        'body' => 'Brouillon de réponse',
+        'placeholder' => 'Le brouillon s’affiche ici au fil de la rédaction. Modifiez-le librement avant l’envoi.',
+        'citations' => 'Sources utilisées',
+        'ungrounded_title' => 'Non ancré —',
+        'ungrounded_body' => 'aucun article du centre d’aide ne correspond à ce ticket. Vérifiez chaque affirmation avant l’envoi.',
+        'hitl_note' => 'Rien n’est envoyé automatiquement. Une réponse ne quitte TriageDesk que lorsque vous l’approuvez et l’envoyez.',
+        'error_generic' => 'Le brouillon n’a pas pu être généré. Réessayez.',
+        'error_retryable' => 'Le service IA est occupé. Réessayez dans un instant.',
+        'error_forbidden' => 'Vous n’avez pas l’autorisation de générer des brouillons.',
+    ],
 ];

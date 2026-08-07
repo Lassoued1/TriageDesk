@@ -5,11 +5,8 @@ declare(strict_types=1);
 namespace App\Ai;
 
 use App\Ai\Exceptions\ClaudeException;
-use App\Ai\Exceptions\ClientErrorException;
 use App\Ai\Exceptions\InvalidStructuredOutputException;
-use App\Ai\Exceptions\RateLimitedException;
 use App\Ai\Exceptions\RefusalException;
-use App\Ai\Exceptions\TransientServerException;
 use App\Enums\AiCallStatus;
 use App\Models\AiCall;
 use Closure;
@@ -43,7 +40,7 @@ final class LoggingClaudeGateway implements ClaudeGateway
             $e->aiCallId = $this->record($request, AiCallStatus::Refusal, $this->elapsedMs($startedAt), null, null);
             throw $e;
         } catch (ClaudeException $e) {
-            $e->aiCallId = $this->record($request, AiCallStatus::Error, $this->elapsedMs($startedAt), null, $this->errorCode($e));
+            $e->aiCallId = $this->record($request, AiCallStatus::Error, $this->elapsedMs($startedAt), null, $e->errorCode());
             throw $e;
         }
 
@@ -65,7 +62,7 @@ final class LoggingClaudeGateway implements ClaudeGateway
             // A stream can fail after some tokens have already reached the
             // agent's editor; the row is still written, so a half-delivered
             // draft is visible in the cost log rather than silently free.
-            $e->aiCallId = $this->record($request, AiCallStatus::Error, $this->elapsedMs($startedAt), null, $this->errorCode($e));
+            $e->aiCallId = $this->record($request, AiCallStatus::Error, $this->elapsedMs($startedAt), null, $e->errorCode());
             throw $e;
         }
 
@@ -114,15 +111,5 @@ final class LoggingClaudeGateway implements ClaudeGateway
     private function elapsedMs(int $startedAt): int
     {
         return (int) ((hrtime(true) - $startedAt) / 1_000_000);
-    }
-
-    private function errorCode(ClaudeException $e): string
-    {
-        return match (true) {
-            $e instanceof RateLimitedException => 'rate_limited',
-            $e instanceof TransientServerException => 'transient_server',
-            $e instanceof ClientErrorException => 'client_error',
-            default => 'error',
-        };
     }
 }

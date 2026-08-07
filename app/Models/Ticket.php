@@ -107,6 +107,16 @@ final class Ticket extends Model
         return $this->hasMany(ReplyDraft::class);
     }
 
+    /**
+     * The draft the agent is currently working from (S4).
+     *
+     * @return HasOne<ReplyDraft, $this>
+     */
+    public function latestReplyDraft(): HasOne
+    {
+        return $this->hasOne(ReplyDraft::class)->latestOfMany();
+    }
+
     /** @return HasMany<TriageResult, $this> */
     public function triageResults(): HasMany
     {

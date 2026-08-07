@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\DownloadAttachmentController;
 use App\Http\Controllers\RerunTriageController;
+use App\Http\Controllers\StreamDraftController;
 use App\Http\Controllers\Webhooks\InboundEmailController;
 use App\Livewire\Admin\SettingsPage;
 use App\Livewire\Auth\Login;
@@ -44,6 +45,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/tickets/{ticket}', TicketDetail::class)->name('tickets.show');
     // Re-run triage on demand (§6.5, FR-2.5) — capability-checked in the controller.
     Route::post('/tickets/{ticket}/triage', RerunTriageController::class)->name('tickets.triage');
+    // Streamed reply draft (§6.5, FR-4.3) — text/event-stream, drafts only:
+    // this route cannot send anything to a customer (invariant #1).
+    Route::post('/tickets/{ticket}/drafts', StreamDraftController::class)->name('tickets.drafts.stream');
     // Attachment download (FR-1.6) — private disk, served behind auth.
     Route::get('/attachments/{attachment}', DownloadAttachmentController::class)->name('attachments.download');
 

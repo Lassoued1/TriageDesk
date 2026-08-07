@@ -10,4 +10,10 @@ namespace App\Ai\Exceptions;
  * routes the ticket to the manual queue with outcome "invalid_output"
  * (TC-TRI-02 / TC-TRI-03).
  */
-final class InvalidStructuredOutputException extends ClaudeException {}
+final class InvalidStructuredOutputException extends ClaudeException
+{
+    public function errorCode(): string
+    {
+        return 'invalid_output';
+    }
+}

@@ -97,4 +97,20 @@ return [
             'applied' => 'Applied',
         ],
     ],
+    'draft' => [
+        // S4 draft editor (FR-4.3 - 4.6).
+        'title' => 'AI reply draft',
+        'generate' => 'Draft reply',
+        'regenerate' => 'Draft again',
+        'streaming' => 'Writing…',
+        'body' => 'Draft reply',
+        'placeholder' => 'The draft appears here as it is written. Edit it freely before sending.',
+        'citations' => 'Sources used',
+        'ungrounded_title' => 'Ungrounded —',
+        'ungrounded_body' => 'no help-centre article matched this ticket. Verify every claim before sending.',
+        'hitl_note' => 'Nothing is sent automatically. A reply leaves TriageDesk only when you approve and send it.',
+        'error_generic' => 'The draft could not be generated. Try again.',
+        'error_retryable' => 'The AI service is busy. Try again in a moment.',
+        'error_forbidden' => 'You do not have permission to generate drafts.',
+    ],
 ];

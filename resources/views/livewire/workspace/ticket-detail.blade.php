@@ -55,6 +55,13 @@
                 @endforelse
             </div>
 
+            {{-- S4 draft editor (FR-4.3): streamed reply + citations panel. --}}
+            @can('generate_draft')
+                <div class="mt-6">
+                    @include('livewire.workspace.partials.draft-editor')
+                </div>
+            @endcan
+
             @can('change_status_or_assign')
                 <form wire:submit="addNote" class="mt-5">
                     <label for="note" class="mb-1 block text-sm font-medium">{{ __('workspace.detail.add_note') }}</label>

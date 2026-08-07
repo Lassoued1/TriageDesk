@@ -14,4 +14,9 @@ final class TransientServerException extends ClaudeException
     {
         return true;
     }
+
+    public function errorCode(): string
+    {
+        return 'transient_server';
+    }
 }
