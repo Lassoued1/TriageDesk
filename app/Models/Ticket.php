@@ -101,6 +101,12 @@ final class Ticket extends Model
         return $this->hasMany(ActivityLog::class);
     }
 
+    /** @return HasMany<ReplyDraft, $this> */
+    public function replyDrafts(): HasMany
+    {
+        return $this->hasMany(ReplyDraft::class);
+    }
+
     /** @return HasMany<TriageResult, $this> */
     public function triageResults(): HasMany
     {

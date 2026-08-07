@@ -52,6 +52,28 @@ return [
     // overrides land in the settings table in task 2.6 (FR-6.2).
     'confidence_threshold' => (float) env('TRIAGEDESK_CONFIDENCE_THRESHOLD', 0.70),
 
+    // Grounding retrieval (FR-4.2). Scores come from ts_rank_cd with
+    // normalisation 32 (rank/(rank+1)), so they are bounded in [0,1) and
+    // comparable between tickets — which is what makes an absolute relevance
+    // floor meaningful.
+    'retrieval' => [
+        // k = 4 published articles per draft (FR-4.2).
+        'top_k' => 4,
+
+        // Below this score an article is not considered relevant enough to
+        // ground a reply; when nothing clears it the draft is flagged
+        // "ungrounded" (FR-4.6). Calibrated so a single body-term match barely
+        // passes (a lone B-weight hit scores ~0.29) while incidental overlap
+        // does not. It is a starting point, to be re-tuned once the corpus is
+        // real — the same way the confidence threshold was (§4.7).
+        'min_score' => 0.25,
+
+        // Guards against a pathological query: a long thread can yield hundreds
+        // of lexemes, and every one of them widens the OR-query.
+        'max_query_terms' => 40,
+        'max_query_chars' => 4000,
+    ],
+
     // ai:golden-run spends real tokens, so it only runs unattended in CI
     // (CLAUDE.md, §4.7). Resolved here rather than through env() at call time so
     // the guard survives config caching. Elsewhere it needs an explicit --force.

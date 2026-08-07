@@ -12,7 +12,9 @@ use App\Models\Article;
 use App\Models\Attachment;
 use App\Models\CannedResponse;
 use App\Models\Category;
+use App\Models\DraftCitation;
 use App\Models\Message;
+use App\Models\ReplyDraft;
 use App\Models\Setting;
 use App\Models\SlaPolicy;
 use App\Models\Ticket;
@@ -46,6 +48,8 @@ it('persists every core entity through its factory (SPEC §6.4)', function () {
         ActivityLog::factory()->create(),
         Setting::factory()->create(),
         Article::factory()->create(),
+        ReplyDraft::factory()->create(),
+        DraftCitation::factory()->create(),
     ];
 
     foreach ($models as $model) {
@@ -83,6 +87,19 @@ it('rejects an invalid ticket status at the database level (SPEC §6.4)', functi
         'status' => 'not-a-status',
         'requester_name' => 'Anna Muster',
         'requester_email' => 'anna@example.com',
+    ]);
+})->throws(QueryException::class);
+
+it('refuses a sent reply draft with no approver, at the database level (invariant #1, FR-4.5)', function () {
+    // The HITL rule is a check constraint, not just application code: even a raw
+    // INSERT cannot record customer-facing text without the user who approved it.
+    // The behaviour-level assertion is TC-DRA-06, with the send flow.
+    DB::table('reply_drafts')->insert([
+        'id' => (string) Str::ulid(),
+        'ticket_id' => Ticket::factory()->create()->id,
+        'draft_text' => 'Hello, here is your refund.',
+        'sent_text' => 'Hello, here is your refund.',
+        'sent_by' => null,
     ]);
 })->throws(QueryException::class);
 
