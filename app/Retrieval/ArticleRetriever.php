@@ -80,9 +80,12 @@ final class ArticleRetriever
      */
     private function queryTextFor(Ticket $ticket): string
     {
+        // created_at alone is not a total order — messages can share a second —
+        // and ULIDs are monotonic, so they break the tie by real arrival order.
         $latestCustomerMessage = $ticket->messages()
             ->where('kind', MessageKind::Customer->value)
             ->latest()
+            ->latest('id')
             ->value('body_text');
 
         return trim(implode("\n", array_filter([

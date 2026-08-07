@@ -22,6 +22,8 @@ final class Settings
 
     public const TRIAGE_MODEL = 'triage_model';
 
+    public const DRAFT_MODEL = 'draft_model';
+
     public const DAILY_COST_ALARM_EUR = 'daily_cost_alarm_eur';
 
     /**
@@ -44,6 +46,20 @@ final class Settings
         return in_array($model, $this->availableModels(), true)
             ? $model
             : (string) config('ai.models.triage');
+    }
+
+    /**
+     * The reply-drafting model (§4.2). Kept separate from the triage model on
+     * purpose: triage can be routed to a cheaper model without touching the
+     * quality of what a customer eventually reads.
+     */
+    public function draftModel(): string
+    {
+        $model = $this->string(self::DRAFT_MODEL, (string) config('ai.models.draft'));
+
+        return in_array($model, $this->availableModels(), true)
+            ? $model
+            : (string) config('ai.models.draft');
     }
 
     /**

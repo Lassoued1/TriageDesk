@@ -15,14 +15,19 @@ use Anthropic\Messages\JSONOutputFormat;
 use Anthropic\Messages\Message;
 use Anthropic\Messages\MessageParam;
 use Anthropic\Messages\OutputConfig;
+use Anthropic\Messages\RawContentBlockDeltaEvent;
+use Anthropic\Messages\RawMessageDeltaEvent;
+use Anthropic\Messages\RawMessageStartEvent;
 use Anthropic\Messages\StopReason;
 use Anthropic\Messages\TextBlock;
 use Anthropic\Messages\TextBlockParam;
+use Anthropic\Messages\TextDelta;
 use App\Ai\Exceptions\ClientErrorException;
 use App\Ai\Exceptions\InvalidStructuredOutputException;
 use App\Ai\Exceptions\RateLimitedException;
 use App\Ai\Exceptions\RefusalException;
 use App\Ai\Exceptions\TransientServerException;
+use Closure;
 use JsonException;
 
 /**
@@ -52,12 +57,7 @@ final class SdkClaudeGateway implements ClaudeGateway
 
     public function structured(StructuredRequest $request): StructuredResult
     {
-        // Stable-first assembly (§4.5): when caching, send the system prompt as a
-        // single text block carrying the ephemeral cache breakpoint at its end,
-        // so the per-ticket user turn stays outside the cached prefix.
-        $system = $request->cache
-            ? [TextBlockParam::with(text: $request->system, cacheControl: CacheControlEphemeral::with())]
-            : $request->system;
+        $system = $this->systemBlocks($request->system, $request->cache);
 
         $startedAt = hrtime(true);
 
@@ -99,6 +99,104 @@ final class SdkClaudeGateway implements ClaudeGateway
             $this->firstJsonObject($message),
             $this->usage($message, $latencyMs),
         );
+    }
+
+    public function stream(StreamRequest $request, Closure $onDelta): StreamedResult
+    {
+        $startedAt = hrtime(true);
+
+        $text = '';
+        $inputTokens = 0;
+        $outputTokens = 0;
+        $cacheReadTokens = 0;
+        $cacheWriteTokens = 0;
+        $stopReason = StopReason::END_TURN->value;
+
+        try {
+            $stream = $this->client->messages->createStream(
+                maxTokens: $request->maxTokens,
+                messages: [MessageParam::with(content: $request->userContent, role: 'user')],
+                model: $request->model,
+                system: $this->systemBlocks($request->system, $request->cache),
+            );
+
+            // The provider reports usage in two places: the opening
+            // message_start carries the prompt-side counts (including cache
+            // reads), and the closing message_delta carries the output count and
+            // the stop reason. Neither alone is enough to price the call (§4.6).
+            foreach ($stream as $event) {
+                if ($event instanceof RawMessageStartEvent) {
+                    $inputTokens = $event->message->usage->inputTokens;
+                    $cacheReadTokens = $event->message->usage->cacheReadInputTokens ?? 0;
+                    $cacheWriteTokens = $event->message->usage->cacheCreationInputTokens ?? 0;
+
+                    continue;
+                }
+
+                if ($event instanceof RawContentBlockDeltaEvent && $event->delta instanceof TextDelta) {
+                    $text .= $event->delta->text;
+                    $onDelta($event->delta->text);
+
+                    continue;
+                }
+
+                if ($event instanceof RawMessageDeltaEvent) {
+                    $outputTokens = $event->usage->outputTokens;
+                    $stopReason = $event->delta->stopReason ?? $stopReason;
+                }
+            }
+        } catch (RateLimitException $e) {
+            throw new RateLimitedException($e->getMessage(), $this->retryAfterSeconds($e), $e);
+        } catch (InternalServerException $e) {
+            throw new TransientServerException($e->getMessage(), 0, $e);
+        } catch (APIConnectionException $e) {
+            throw new TransientServerException($e->getMessage(), 0, $e);
+        } catch (APIStatusException $e) {
+            if ($e->status !== null && $e->status >= 500) {
+                throw new TransientServerException($e->getMessage(), 0, $e);
+            }
+
+            throw new ClientErrorException($e->getMessage(), 0, $e);
+        } catch (AnthropicException $e) {
+            throw new ClientErrorException($e->getMessage(), 0, $e);
+        }
+
+        $latencyMs = (int) ((hrtime(true) - $startedAt) / 1_000_000);
+
+        if ($stopReason === StopReason::REFUSAL->value) {
+            throw new RefusalException('The model refused to draft a reply for this ticket.');
+        }
+
+        return new StreamedResult(
+            $text,
+            new Usage(
+                model: $request->model,
+                inputTokens: $inputTokens,
+                outputTokens: $outputTokens,
+                cacheReadInputTokens: $cacheReadTokens,
+                cacheCreationInputTokens: $cacheWriteTokens,
+                latencyMs: $latencyMs,
+                stopReason: $stopReason,
+            ),
+        );
+    }
+
+    /**
+     * Stable-first assembly (§4.5): when caching, the system prompt is a single
+     * text block carrying the ephemeral breakpoint at its end.
+     *
+     * Worth knowing: the provider only caches a prefix above a model-dependent
+     * minimum (~1k tokens on the Opus tier). Below it the breakpoint is silently
+     * ignored — no error, just cache_read_tokens staying at zero, which is what
+     * the cache-hit-rate metric (FR-5.3) will show.
+     *
+     * @return string|list<TextBlockParam>
+     */
+    private function systemBlocks(string $system, bool $cache): string|array
+    {
+        return $cache
+            ? [TextBlockParam::with(text: $system, cacheControl: CacheControlEphemeral::with())]
+            : $system;
     }
 
     /**

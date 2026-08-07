@@ -15,8 +15,8 @@ use App\Ai\Exceptions\ClaudeException;
  * exceptions under App\Ai\Exceptions, so downstream callers (jobs, Livewire)
  * can branch on retry-vs-manual routing without importing Anthropic\.
  *
- * Streaming (reply drafts, §4.4) is deliberately out of scope here; it lands
- * with the drafting pipeline in a later sprint.
+ * Both call shapes live behind this one seam so that every Claude call — not
+ * just the structured ones — is logged and fakeable (invariant #3).
  */
 interface ClaudeGateway
 {
@@ -30,4 +30,22 @@ interface ClaudeGateway
      * @throws ClaudeException on any provider or contract failure
      */
     public function structured(StructuredRequest $request): StructuredResult;
+
+    /**
+     * Stream one completion (reply drafting, §4.4).
+     *
+     * $onDelta is invoked with each text fragment as it arrives, which is what
+     * lets the SSE endpoint (FR-4.3) push tokens to the browser while the
+     * response is still being generated. A callback rather than a generator on
+     * purpose: the result — and therefore the ai_calls row — is produced only
+     * once the stream has completed, so logging cannot depend on a consumer
+     * remembering to drain an iterator.
+     *
+     * The returned text is the concatenation of every delta passed to $onDelta.
+     *
+     * @param  \Closure(string): void  $onDelta
+     *
+     * @throws ClaudeException on any provider failure, including mid-stream
+     */
+    public function stream(StreamRequest $request, \Closure $onDelta): StreamedResult;
 }

@@ -12,6 +12,7 @@ use App\Ai\Exceptions\RefusalException;
 use App\Ai\Exceptions\TransientServerException;
 use App\Enums\AiCallStatus;
 use App\Models\AiCall;
+use Closure;
 
 /**
  * Decorator that writes one ai_calls row for every call routed through the
@@ -51,11 +52,33 @@ final class LoggingClaudeGateway implements ClaudeGateway
         return $result->withAiCallId($callId);
     }
 
+    public function stream(StreamRequest $request, Closure $onDelta): StreamedResult
+    {
+        $startedAt = hrtime(true);
+
+        try {
+            $result = $this->inner->stream($request, $onDelta);
+        } catch (RefusalException $e) {
+            $e->aiCallId = $this->record($request, AiCallStatus::Refusal, $this->elapsedMs($startedAt), null, null);
+            throw $e;
+        } catch (ClaudeException $e) {
+            // A stream can fail after some tokens have already reached the
+            // agent's editor; the row is still written, so a half-delivered
+            // draft is visible in the cost log rather than silently free.
+            $e->aiCallId = $this->record($request, AiCallStatus::Error, $this->elapsedMs($startedAt), null, $this->errorCode($e));
+            throw $e;
+        }
+
+        $callId = $this->record($request, AiCallStatus::Ok, $this->elapsedMs($startedAt), $result->usage, null);
+
+        return $result->withAiCallId($callId);
+    }
+
     /**
      * @return string the id of the ai_calls row written for this call
      */
     private function record(
-        StructuredRequest $request,
+        StructuredRequest|StreamRequest $request,
         AiCallStatus $status,
         int $latencyMs,
         ?Usage $usage,

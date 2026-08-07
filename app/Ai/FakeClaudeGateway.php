@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Ai;
 
 use App\Ai\Exceptions\ClaudeException;
+use Closure;
 use LogicException;
 
 /**
@@ -41,6 +42,25 @@ final class FakeClaudeGateway implements ClaudeGateway
      * @var ClaudeException|array{data: array<string, mixed>, usage: Usage|null}|null
      */
     private ClaudeException|array|null $sticky = null;
+
+    /**
+     * Streaming requests received, in order.
+     *
+     * @var list<StreamRequest>
+     */
+    public array $streamRequests = [];
+
+    /**
+     * @var list<ClaudeException|array{deltas: list<string>, usage: Usage|null}>
+     */
+    private array $streamScript = [];
+
+    /**
+     * Fallback for unscripted streaming calls. Only a failure can be sticky: a
+     * steady-state outage is worth simulating, a steady-state draft is not —
+     * queue those with willStream().
+     */
+    private ?ClaudeException $stickyStream = null;
 
     /**
      * Enqueue one successful structured response.
@@ -84,6 +104,72 @@ final class FakeClaudeGateway implements ClaudeGateway
         $this->sticky = $exception;
 
         return $this;
+    }
+
+    /**
+     * Enqueue one successful streamed draft, delivered as the given fragments.
+     *
+     * Scripting the deltas rather than one blob keeps the SSE tests honest: a
+     * component that only reads the final text would pass either way, one that
+     * relays fragments has to relay these.
+     *
+     * @param  list<string>  $deltas
+     */
+    public function willStream(array $deltas, ?Usage $usage = null): self
+    {
+        $this->streamScript[] = ['deltas' => $deltas, 'usage' => $usage];
+
+        return $this;
+    }
+
+    /**
+     * Throw the same failure for every unscripted streaming call.
+     */
+    public function alwaysFailStream(ClaudeException $exception): self
+    {
+        $this->stickyStream = $exception;
+
+        return $this;
+    }
+
+    /**
+     * Enqueue one streaming failure.
+     */
+    public function willThrowOnStream(ClaudeException $exception): self
+    {
+        $this->streamScript[] = $exception;
+
+        return $this;
+    }
+
+    public function stream(StreamRequest $request, Closure $onDelta): StreamedResult
+    {
+        $this->streamRequests[] = $request;
+
+        $outcome = array_shift($this->streamScript) ?? $this->stickyStream;
+
+        if ($outcome === null) {
+            throw new LogicException(
+                'FakeClaudeGateway received an unscripted streaming call. Configure an '
+                .'outcome with willStream(), willThrowOnStream() or alwaysFailStream().'
+            );
+        }
+
+        if ($outcome instanceof ClaudeException) {
+            throw $outcome;
+        }
+
+        $text = '';
+
+        foreach ($outcome['deltas'] as $delta) {
+            $text .= $delta;
+            $onDelta($delta);
+        }
+
+        return new StreamedResult(
+            $text,
+            $outcome['usage'] ?? $this->syntheticUsage($request->model),
+        );
     }
 
     public function structured(StructuredRequest $request): StructuredResult
