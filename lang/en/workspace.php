@@ -100,6 +100,8 @@ return [
     'draft' => [
         // S4 draft editor (FR-4.3 - 4.6).
         'title' => 'AI reply draft',
+        'language' => 'Will be written in :language, whatever language the sources are in.',
+        'language_unknown' => 'Will follow the language the customer wrote in.',
         'generate' => 'Draft reply',
         'regenerate' => 'Draft again',
         'streaming' => 'Writing…',

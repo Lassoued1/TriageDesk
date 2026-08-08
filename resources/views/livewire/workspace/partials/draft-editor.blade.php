@@ -24,9 +24,17 @@
     })"
 >
     <div class="mb-3 flex items-center justify-between gap-3">
-        <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
-            {{ __('workspace.draft.title') }}
-        </h2>
+        <div>
+            <h2 class="text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                {{ __('workspace.draft.title') }}
+            </h2>
+            {{-- FR-4.4 made visible: the reply follows the ticket, not the articles. --}}
+            <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
+                {{ $draftLanguage !== null
+                    ? __('workspace.draft.language', ['language' => $draftLanguage])
+                    : __('workspace.draft.language_unknown') }}
+            </p>
+        </div>
 
         <button
             type="button"

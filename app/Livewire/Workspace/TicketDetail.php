@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Support\TicketWorkflow;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Support\Facades\Lang;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -123,6 +124,7 @@ final class TicketDetail extends Component
 
         return view('livewire.workspace.ticket-detail', [
             'draft' => $draft,
+            'draftLanguage' => $this->draftLanguage(),
             'citations' => $draft?->citations->map(fn (DraftCitation $citation): array => [
                 'id' => (string) $citation->article_id,
                 'title' => $citation->article_title,
@@ -136,6 +138,27 @@ final class TicketDetail extends Component
                 ->orderBy('name')
                 ->get(),
         ]);
+    }
+
+    /**
+     * The language the draft will be written in (FR-4.4), named for the agent
+     * so the rule is visible before they click rather than only afterwards.
+     *
+     * Triage can return any ISO 639-1 code, not just the two the UI ships in,
+     * so an unknown code is shown as the code itself rather than as a missing
+     * translation key.
+     */
+    private function draftLanguage(): ?string
+    {
+        $code = $this->ticket->language;
+
+        if ($code === null) {
+            return null;
+        }
+
+        $key = 'workspace.language.'.$code;
+
+        return Lang::has($key) ? __($key) : mb_strtoupper($code);
     }
 
     private function actor(): User

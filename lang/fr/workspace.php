@@ -100,6 +100,8 @@ return [
     'draft' => [
         // S4 éditeur de brouillon (FR-4.3 à 4.6).
         'title' => 'Brouillon de réponse IA',
+        'language' => 'Sera rédigé en :language, quelle que soit la langue des sources.',
+        'language_unknown' => 'Suivra la langue employée par le client.',
         'generate' => 'Rédiger une réponse',
         'regenerate' => 'Rédiger à nouveau',
         'streaming' => 'Rédaction…',
