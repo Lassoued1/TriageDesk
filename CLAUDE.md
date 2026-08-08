@@ -2,7 +2,9 @@
 
 TriageDesk is an AI-assisted customer-support helpdesk: PHP 8.3, Laravel 12, Livewire 3, PostgreSQL 16, Redis/Horizon, Claude API via the official `anthropic-ai/sdk`. It is a portfolio project — code quality is part of the product.
 
-**Current phase:** Sprint 2 (AI triage) **done** — gateway seam, `ai_calls` cost logging, strict-schema triage job with confidence routing, manual queue (S5), settings (S8), golden-set harness, re-run action. Golden run executed against the live API (macro 91.7 %); exit gate closed. **Next: Sprint 3 — reply drafting.** See `docs/SPRINTS.md`.
+**Current phase:** Sprint 3 (grounded drafts + HITL) **done** — help-centre articles with a weighted tsvector (S6), top-4 FTS retrieval logged as citations, streaming through the same gateway seam, SSE draft endpoint with the live editor and citations panel (S4), language rule and ungrounded banner, HITL send flow with similarity capture, canned responses. Exit gate closed (checklist S3 executed 2026-08-09). **Next: Sprint 4 — SLA, dashboards, demo polish.** See `docs/SPRINTS.md`.
+
+Two limits recorded in S3, both deliberate: full-text retrieval only bridges languages on shared vocabulary (a wholly French ticket retrieves nothing from an English corpus — the reply stays French but ungrounded; pgvector is the documented fix, §12), and prompt caching is inert below the provider's ~1k-token minimum prefix, so the cache-hit metric (FR-5.3) legitimately reads 0 %.
 
 ## Read first, in this order
 
