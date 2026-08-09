@@ -19,6 +19,12 @@ namespace App\Support;
 final class Similarity
 {
     /**
+     * "Sent unedited" cutoff (§6.4). Public because the acceptance-rate query
+     * aggregates on the same number — one definition, not two that agree today.
+     */
+    public const UNEDITED_THRESHOLD = 0.95;
+
+    /**
      * @return float in [0,1], rounded to the 3 decimals the column stores
      */
     public static function between(string $draft, string $sent): float
@@ -45,7 +51,7 @@ final class Similarity
      */
     public static function isUnedited(float $similarity): bool
     {
-        return $similarity >= 0.95;
+        return $similarity >= self::UNEDITED_THRESHOLD;
     }
 
     /**

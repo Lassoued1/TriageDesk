@@ -9,6 +9,7 @@ use App\Http\Controllers\SendReplyController;
 use App\Http\Controllers\StreamDraftController;
 use App\Http\Controllers\Webhooks\InboundEmailController;
 use App\Livewire\Admin\SettingsPage;
+use App\Livewire\Analytics\Dashboards;
 use App\Livewire\Auth\Login;
 use App\Livewire\Knowledge\ArticleEditor;
 use App\Livewire\Knowledge\ArticleIndex;
@@ -35,7 +36,8 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
-    Route::view('/dashboard', 'dashboard')->name('dashboard');
+    // S7 dashboards (FR-5.1-5.3). Read-only, so guests reach them too (6.7).
+    Route::get('/dashboard', Dashboards::class)->name('dashboard');
 
     // Workspace (FR-3.1): Kanban board (S2) + filterable ticket list (S3).
     Route::get('/board', KanbanBoard::class)->name('board');
