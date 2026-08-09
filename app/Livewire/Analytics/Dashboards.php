@@ -7,6 +7,7 @@ namespace App\Livewire\Analytics;
 use App\Enums\Capability;
 use App\Support\Metrics\AiMetrics;
 use App\Support\Metrics\CostMetrics;
+use App\Support\Metrics\MetricWindow;
 use App\Support\Metrics\OpsMetrics;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -41,14 +42,14 @@ final class Dashboards extends Component
      */
     public function windows(): array
     {
-        return [7, 30, 90];
+        return MetricWindow::OPTIONS;
     }
 
     public function render(OpsMetrics $ops, AiMetrics $ai, CostMetrics $cost): View
     {
         $tab = in_array($this->tab, ['ops', 'ai', 'cost'], true) ? $this->tab : 'ops';
-        $days = in_array($this->days, $this->windows(), true) ? $this->days : 30;
-        $since = now()->subDays($days - 1)->startOfDay();
+        $days = MetricWindow::days($this->days);
+        $since = MetricWindow::since($days);
 
         // Only the visible tab is queried: three dashboards' worth of
         // aggregation on every render would make switching windows sluggish for

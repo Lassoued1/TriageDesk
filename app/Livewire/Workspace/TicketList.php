@@ -9,6 +9,7 @@ use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Support\TicketFilters;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
@@ -41,26 +42,13 @@ final class TicketList extends Component
 
     public function render(): View
     {
-        $query = Ticket::query()->with(['category', 'assignee'])->latest();
-
-        if ($this->category !== '') {
-            $query->where('category_id', $this->category);
-        }
-
-        if ($this->priority !== '') {
-            $query->where('priority', $this->priority);
-        }
-
-        if ($this->assignee !== '') {
-            $query->where('assignee_id', $this->assignee);
-        }
-
-        if ($this->language !== '') {
-            $query->where('language', $this->language);
-        }
+        $filters = new TicketFilters($this->category, $this->priority, $this->assignee, $this->language);
 
         return view('livewire.workspace.ticket-list', [
-            'tickets' => $query->get(),
+            'tickets' => $filters->apply(Ticket::query()->with(['category', 'assignee']))->latest()->get(),
+            // The export link carries the filters rather than re-deriving them,
+            // so the file can only ever be this table (FR-5.4).
+            'exportUrl' => route('exports.tickets', $filters->toQuery()),
             'categories' => Category::query()->orderBy('name')->get(),
             'agents' => User::query()
                 ->whereIn('role', [UserRole::Admin->value, UserRole::Agent->value])

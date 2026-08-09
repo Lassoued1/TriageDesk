@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\DownloadAttachmentController;
+use App\Http\Controllers\ExportMetricsController;
+use App\Http\Controllers\ExportTicketsController;
 use App\Http\Controllers\RerunTriageController;
 use App\Http\Controllers\SendReplyController;
 use App\Http\Controllers\StreamDraftController;
@@ -38,6 +40,12 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware('auth')->group(function (): void {
     // S7 dashboards (FR-5.1-5.3). Read-only, so guests reach them too (6.7).
     Route::get('/dashboard', Dashboards::class)->name('dashboard');
+
+    // CSV exports (FR-5.4) — the tickets take the list's own filters, the
+    // metrics take the dashboard's window. Both read what ViewTickets already
+    // grants on screen, so neither needs a capability of its own.
+    Route::get('/exports/tickets.csv', ExportTicketsController::class)->name('exports.tickets');
+    Route::get('/exports/metrics.csv', ExportMetricsController::class)->name('exports.metrics');
 
     // Workspace (FR-3.1): Kanban board (S2) + filterable ticket list (S3).
     Route::get('/board', KanbanBoard::class)->name('board');

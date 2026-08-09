@@ -8,6 +8,7 @@ return [
     'subtitle' => 'Ce que le service a produit, et ce que l’IA a valu.',
     'days' => ':count j',
     'no_data' => 'Rien sur cette période.',
+    'export' => 'Exporter en CSV',
     'tab' => [
         'ops' => 'Exploitation',
         'ai' => 'IA',

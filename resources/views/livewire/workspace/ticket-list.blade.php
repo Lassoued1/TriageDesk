@@ -49,10 +49,14 @@
         </label>
     </div>
 
-    <div class="mb-3">
+    <div class="mb-3 flex items-center gap-4">
         <button wire:click="resetFilters" type="button" class="text-xs font-medium text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
             {{ __('workspace.list.reset') }}
         </button>
+        {{-- Exports exactly the rows below, filters included (FR-5.4). --}}
+        <a href="{{ $exportUrl }}" class="text-xs font-medium text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
+            {{ __('workspace.list.export') }}
+        </a>
     </div>
 
     <div class="overflow-x-auto rounded-xl border border-gray-200 dark:border-gray-800">

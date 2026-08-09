@@ -8,6 +8,7 @@ return [
     'subtitle' => 'What the desk did, and what the AI was worth.',
     'days' => ':count d',
     'no_data' => 'Nothing in this period.',
+    'export' => 'Export CSV',
     'tab' => [
         'ops' => 'Operations',
         'ai' => 'AI',

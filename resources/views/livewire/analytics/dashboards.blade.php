@@ -5,20 +5,27 @@
             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ __('dashboard.subtitle') }}</p>
         </div>
 
-        <div class="flex gap-1 rounded-md border border-gray-200 p-0.5 dark:border-gray-800">
-            @foreach ($this->windows() as $window)
-                <button
-                    wire:click="$set('days', {{ $window }})"
-                    type="button"
-                    @class([
-                        'rounded px-2.5 py-1 text-xs font-medium',
-                        'bg-indigo-600 text-white' => $activeDays === $window,
-                        'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800' => $activeDays !== $window,
-                    ])
-                >
-                    {{ __('dashboard.days', ['count' => $window]) }}
-                </button>
-            @endforeach
+        <div class="flex items-center gap-4">
+            {{-- Every figure on every tab, for the window on screen (FR-5.4). --}}
+            <a href="{{ route('exports.metrics', ['days' => $activeDays]) }}" class="text-xs font-medium text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
+                {{ __('dashboard.export') }}
+            </a>
+
+            <div class="flex gap-1 rounded-md border border-gray-200 p-0.5 dark:border-gray-800">
+                @foreach ($this->windows() as $window)
+                    <button
+                        wire:click="$set('days', {{ $window }})"
+                        type="button"
+                        @class([
+                            'rounded px-2.5 py-1 text-xs font-medium',
+                            'bg-indigo-600 text-white' => $activeDays === $window,
+                            'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800' => $activeDays !== $window,
+                        ])
+                    >
+                        {{ __('dashboard.days', ['count' => $window]) }}
+                    </button>
+                @endforeach
+            </div>
         </div>
     </div>
 

@@ -19,6 +19,7 @@ return [
         'title' => 'Tickets',
         'empty' => 'Aucun ticket ne correspond à ces filtres.',
         'reset' => 'Réinitialiser les filtres',
+        'export' => 'Exporter en CSV',
     ],
     'filters' => [
         'category' => 'Catégorie',
