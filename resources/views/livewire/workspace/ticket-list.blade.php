@@ -63,6 +63,7 @@
                     <th class="px-3 py-2 font-medium">{{ __('workspace.columns.requester') }}</th>
                     <th class="px-3 py-2 font-medium">{{ __('workspace.columns.status') }}</th>
                     <th class="px-3 py-2 font-medium">{{ __('workspace.columns.priority') }}</th>
+                    <th class="px-3 py-2 font-medium">{{ __('workspace.columns.sla') }}</th>
                     <th class="px-3 py-2 font-medium">{{ __('workspace.columns.category') }}</th>
                     <th class="px-3 py-2 font-medium">{{ __('workspace.columns.assignee') }}</th>
                     <th class="px-3 py-2 font-medium">{{ __('workspace.columns.language') }}</th>
@@ -77,13 +78,14 @@
                         <td class="px-3 py-2 text-gray-600 dark:text-gray-400">{{ $ticket->requester_name }}</td>
                         <td class="px-3 py-2">{{ __('workspace.status.'.$ticket->status->value) }}</td>
                         <td class="px-3 py-2">{{ $ticket->priority ? __('workspace.priority.'.$ticket->priority->value) : '—' }}</td>
+                        <td class="px-3 py-2"><x-sla-badge :ticket="$ticket" /></td>
                         <td class="px-3 py-2">{{ $ticket->category?->name ?? '—' }}</td>
                         <td class="px-3 py-2">{{ $ticket->assignee?->name ?? __('workspace.filters.unassigned') }}</td>
                         <td class="px-3 py-2 uppercase">{{ $ticket->language ?? '—' }}</td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="px-3 py-10 text-center text-sm text-gray-400 dark:text-gray-600">
+                        <td colspan="8" class="px-3 py-10 text-center text-sm text-gray-400 dark:text-gray-600">
                             {{ __('workspace.list.empty') }}
                         </td>
                     </tr>

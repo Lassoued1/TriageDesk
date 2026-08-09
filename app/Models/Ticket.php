@@ -7,7 +7,9 @@ namespace App\Models;
 use App\Enums\Sentiment;
 use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
+use App\Observers\TicketObserver;
 use Database\Factories\TicketFactory;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -38,6 +40,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $resolved_at
  * @property Carbon|null $closed_at
  */
+#[ObservedBy(TicketObserver::class)]
 final class Ticket extends Model
 {
     /** @use HasFactory<TicketFactory> */

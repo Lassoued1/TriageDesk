@@ -15,6 +15,8 @@ export default function draftEditor(config) {
         citations: config.initialCitations,
         grounded: config.initialGrounded,
         hasDraft: config.hasDraft,
+        draftId: config.draftId,
+        canned: config.canned,
         streaming: false,
         error: '',
 
@@ -45,6 +47,21 @@ export default function draftEditor(config) {
             } finally {
                 this.streaming = false;
             }
+        },
+
+        /**
+         * Append a canned response rather than replace the body (FR-3.4):
+         * picking a snippet must never discard work already in the editor.
+         */
+        insertCanned(index) {
+            const snippet = this.canned[index];
+
+            if (!snippet) return;
+
+            this.text =
+                this.text.trim() === ''
+                    ? snippet.body
+                    : `${this.text.replace(/\s+$/, '')}\n\n${snippet.body}`;
         },
 
         /**
@@ -93,6 +110,8 @@ export default function draftEditor(config) {
                 case 'done':
                     this.grounded = payload.grounded;
                     this.hasDraft = true;
+                    // So the send that follows is attributed to this draft.
+                    this.draftId = payload.draft_id;
                     break;
                 case 'error':
                     this.error = payload.retryable

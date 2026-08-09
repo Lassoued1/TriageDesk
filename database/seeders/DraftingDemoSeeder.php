@@ -6,12 +6,14 @@ namespace Database\Seeders;
 
 use App\Enums\Locale;
 use App\Enums\MessageKind;
+use App\Enums\TicketPriority;
 use App\Enums\TicketStatus;
 use App\Enums\UserRole;
 use App\Models\Article;
 use App\Models\CannedResponse;
 use App\Models\Category;
 use App\Models\Message;
+use App\Models\SlaPolicy;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -46,6 +48,7 @@ final class DraftingDemoSeeder extends Seeder
 
         $this->users();
         $this->categories();
+        $this->slaPolicies();
         $this->articles();
         $this->cannedResponses();
         $this->frenchTicket();
@@ -91,6 +94,25 @@ final class DraftingDemoSeeder extends Seeder
     {
         foreach (['Billing' => 'billing', 'Technical' => 'technical', 'Account' => 'account', 'Other' => 'other'] as $name => $slug) {
             Category::firstOrCreate(['slug' => $slug], ['name' => $name, 'active' => true]);
+        }
+    }
+
+    /**
+     * Default first-response targets (FR-3.3). Without a policy row a ticket
+     * has no deadline at all, so these ship as data rather than waiting for an
+     * admin to discover the S8 form.
+     */
+    private function slaPolicies(): void
+    {
+        $targets = [
+            TicketPriority::P1->value => 60,      // 1 h
+            TicketPriority::P2->value => 240,     // 4 h
+            TicketPriority::P3->value => 480,     // 1 working day
+            TicketPriority::P4->value => 1440,    // 24 h
+        ];
+
+        foreach ($targets as $priority => $minutes) {
+            SlaPolicy::firstOrCreate(['priority' => $priority], ['first_response_minutes' => $minutes]);
         }
     }
 

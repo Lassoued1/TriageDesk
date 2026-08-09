@@ -59,6 +59,36 @@
             </button>
         </form>
 
+        {{-- SLA: per-priority first-response targets (FR-3.3) --}}
+        <form wire:submit="saveSla" class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+            <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ __('settings.sla.title') }}</h2>
+
+            <div class="space-y-3">
+                @foreach ($priorities as $priority)
+                    <label class="flex items-center justify-between gap-3">
+                        <span class="text-sm font-medium">{{ __('workspace.priority.'.$priority->value) }}</span>
+                        <span class="flex items-center gap-2">
+                            <input
+                                wire:model="slaMinutes.{{ $priority->value }}"
+                                type="number" min="1" step="1"
+                                class="w-28 rounded-md border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-950"
+                            />
+                            <span class="text-xs text-gray-500 dark:text-gray-400">{{ __('settings.sla.minutes') }}</span>
+                        </span>
+                    </label>
+                    @error('slaMinutes.'.$priority->value)
+                        <p class="text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    @enderror
+                @endforeach
+            </div>
+
+            <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">{{ __('settings.sla.help') }}</p>
+
+            <button type="submit" class="mt-4 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-500">
+                {{ __('settings.save') }}
+            </button>
+        </form>
+
         {{-- Categories: the classification set triage picks from (§4.3) --}}
         <div class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
             <h2 class="mb-3 text-sm font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{{ __('settings.categories.title') }}</h2>

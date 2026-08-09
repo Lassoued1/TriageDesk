@@ -34,6 +34,7 @@ return [
         'status' => 'Statut',
         'priority' => 'Priorité',
         'category' => 'Catégorie',
+        'sla' => 'SLA',
         'assignee' => 'Responsable',
         'language' => 'Langue',
     ],
@@ -107,6 +108,9 @@ return [
         'streaming' => 'Rédaction…',
         'body' => 'Brouillon de réponse',
         'placeholder' => 'Le brouillon s’affiche ici au fil de la rédaction. Modifiez-le librement avant l’envoi.',
+        'canned' => 'Insérer une réponse type',
+        'send' => 'Envoyer la réponse',
+        'sent' => 'Réponse envoyée au client.',
         'citations' => 'Sources utilisées',
         'ungrounded_title' => 'Non ancré —',
         'ungrounded_body' => 'aucun article du centre d’aide ne correspond à ce ticket. Vérifiez chaque affirmation avant l’envoi.',
@@ -114,5 +118,15 @@ return [
         'error_generic' => 'Le brouillon n’a pas pu être généré. Réessayez.',
         'error_retryable' => 'Le service IA est occupé. Réessayez dans un instant.',
         'error_forbidden' => 'Vous n’avez pas l’autorisation de générer des brouillons.',
+    ],
+    'sla' => [
+        // Suivi SLA de première réponse (FR-3.3).
+        'due_in' => 'Échéance dans',
+        'overdue' => 'En retard de',
+        'answered_in_time' => 'Répondu dans les délais',
+        'answered_late' => 'Répondu en retard',
+        'unit_day' => 'j',
+        'unit_hour' => 'h',
+        'unit_minute' => 'min',
     ],
 ];

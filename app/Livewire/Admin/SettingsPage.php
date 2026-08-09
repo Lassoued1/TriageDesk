@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Livewire\Admin;
 
 use App\Enums\Capability;
+use App\Enums\TicketPriority;
 use App\Models\Category;
+use App\Models\SlaPolicy;
 use App\Support\Settings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -40,6 +42,13 @@ final class SettingsPage extends Component
     #[Validate('required|string|max:60')]
     public string $newCategory = '';
 
+    /**
+     * First-response minutes keyed by priority value (FR-3.3).
+     *
+     * @var array<string, string>
+     */
+    public array $slaMinutes = [];
+
     public function mount(Settings $settings): void
     {
         $this->authorize(Capability::ManageSettings->value);
@@ -47,6 +56,12 @@ final class SettingsPage extends Component
         $this->confidenceThreshold = (string) $settings->confidenceThreshold();
         $this->triageModel = $settings->triageModel();
         $this->dailyCostAlarmEur = (string) $settings->dailyCostAlarmEur();
+
+        $policies = SlaPolicy::query()->get()->keyBy(fn (SlaPolicy $policy): string => $policy->priority->value);
+
+        foreach (TicketPriority::cases() as $priority) {
+            $this->slaMinutes[$priority->value] = (string) ($policies->get($priority->value)->first_response_minutes ?? '');
+        }
     }
 
     /**
@@ -67,6 +82,47 @@ final class SettingsPage extends Component
         $settings->set(Settings::CONFIDENCE_THRESHOLD, (float) $this->confidenceThreshold);
         $settings->set(Settings::TRIAGE_MODEL, $this->triageModel);
         $settings->set(Settings::DAILY_COST_ALARM_EUR, (float) $this->dailyCostAlarmEur);
+
+        session()->flash('settings-saved', __('settings.saved'));
+    }
+
+    /**
+     * Save the first-response targets (FR-3.3 / FR-6.2).
+     *
+     * Deadlines on tickets that are already open are deliberately left where
+     * they are: an SLA is a promise made when the ticket arrived, and retuning
+     * the policy must not retroactively declare yesterday's work late — or
+     * rescue something already breached.
+     */
+    public function saveSla(): void
+    {
+        $this->authorize(Capability::ManageSettings->value);
+
+        // Nullable, not required: leaving a priority blank retracts its target
+        // rather than blocking the form. Promising nothing for P4 is a valid
+        // configuration — the ticket is then simply untracked (FR-6.2).
+        $validated = $this->validate([
+            'slaMinutes.*' => ['nullable', 'integer', 'min:1', 'max:100000'],
+        ]);
+
+        foreach ($validated['slaMinutes'] as $priority => $minutes) {
+            $case = TicketPriority::tryFrom((string) $priority);
+
+            if ($case === null) {
+                continue;
+            }
+
+            if ($minutes === null || $minutes === '') {
+                SlaPolicy::where('priority', $case)->delete();
+
+                continue;
+            }
+
+            SlaPolicy::updateOrCreate(
+                ['priority' => $case],
+                ['first_response_minutes' => (int) $minutes],
+            );
+        }
 
         session()->flash('settings-saved', __('settings.saved'));
     }
@@ -107,6 +163,7 @@ final class SettingsPage extends Component
         return view('livewire.admin.settings-page', [
             'categories' => Category::query()->orderBy('name')->get(),
             'models' => $settings->availableModels(),
+            'priorities' => TicketPriority::cases(),
         ]);
     }
 }

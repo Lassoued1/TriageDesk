@@ -31,4 +31,9 @@ return [
         'unknown_model' => 'That model has no configured pricing.',
         'duplicate_category' => 'That category already exists.',
     ],
+    'sla' => [
+        'title' => 'First-response targets',
+        'minutes' => 'minutes',
+        'help' => 'Applies to tickets opened from now on. Deadlines already set on open tickets are left alone — an SLA is a promise made when the ticket arrived.',
+    ],
 ];

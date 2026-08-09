@@ -6,7 +6,8 @@
     would defeat the point. EventSource cannot be used because the contract is a
     POST (§6.5), so the frames are read off a fetch() body and parsed here.
 
-    Nothing in this panel sends anything. Approval and sending land in 3.6.
+    Submitting the form is the approval (FR-4.5). The server records the
+    authenticated agent as sent_by; nothing here can send on its own.
 --}}
 <div
     class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900"
@@ -16,6 +17,8 @@
         initialGrounded: @js($draft?->grounded ?? true),
         initialCitations: @js($citations),
         hasDraft: @js($draft !== null),
+        draftId: @js($draft?->id),
+        canned: @js($cannedResponses),
         strings: @js([
             'forbidden' => __('workspace.draft.error_forbidden'),
             'generic' => __('workspace.draft.error_generic'),
@@ -60,6 +63,12 @@
         {{ __('workspace.draft.ungrounded_body') }}
     </div>
 
+    @if (session('reply-sent'))
+        <div class="mb-3 rounded-md border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-800 dark:border-green-800 dark:bg-green-950/40 dark:text-green-200">
+            {{ session('reply-sent') }}
+        </div>
+    @endif
+
     <div
         x-show="error"
         x-cloak
@@ -68,14 +77,52 @@
         <span x-text="error"></span>
     </div>
 
-    <label for="draft-body" class="sr-only">{{ __('workspace.draft.body') }}</label>
-    <textarea
-        id="draft-body"
-        x-model="text"
-        rows="12"
-        placeholder="{{ __('workspace.draft.placeholder') }}"
-        class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-950"
-    ></textarea>
+    {{-- The send form. Submitting it is the approval (FR-4.5): the server
+         records the authenticated agent as sent_by, and nothing else can. --}}
+    <form method="POST" action="{{ route('tickets.reply', $ticket) }}">
+        @csrf
+        <input type="hidden" name="draft_id" x-bind:value="draftId">
+
+        {{-- Canned responses (FR-3.4): appended, never replacing, so picking
+             one cannot wipe a draft the agent has already edited. --}}
+        <template x-if="canned.length > 0">
+            <label class="mb-2 block">
+                <span class="sr-only">{{ __('workspace.draft.canned') }}</span>
+                <select
+                    x-on:change="insertCanned($event.target.value); $event.target.value = ''"
+                    class="block rounded-md border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-700 dark:bg-gray-950"
+                >
+                    <option value="">{{ __('workspace.draft.canned') }}</option>
+                    <template x-for="(snippet, index) in canned" x-bind:key="index">
+                        <option x-bind:value="index" x-text="snippet.title"></option>
+                    </template>
+                </select>
+            </label>
+        </template>
+
+        <label for="draft-body" class="sr-only">{{ __('workspace.draft.body') }}</label>
+        <textarea
+            id="draft-body"
+            name="body"
+            x-model="text"
+            rows="12"
+            required
+            placeholder="{{ __('workspace.draft.placeholder') }}"
+            class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-950"
+        ></textarea>
+
+        @error('body')
+            <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+        @enderror
+
+        <button
+            type="submit"
+            x-bind:disabled="streaming || text.trim() === ''"
+            class="mt-3 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+            {{ __('workspace.draft.send') }}
+        </button>
+    </form>
 
     {{-- Citations (FR-4.3): what the model was given, in rank order. --}}
     <div x-show="citations.length > 0" x-cloak class="mt-3">

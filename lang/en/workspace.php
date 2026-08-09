@@ -34,6 +34,7 @@ return [
         'status' => 'Status',
         'priority' => 'Priority',
         'category' => 'Category',
+        'sla' => 'SLA',
         'assignee' => 'Assignee',
         'language' => 'Language',
     ],
@@ -107,6 +108,9 @@ return [
         'streaming' => 'Writing…',
         'body' => 'Draft reply',
         'placeholder' => 'The draft appears here as it is written. Edit it freely before sending.',
+        'canned' => 'Insert a canned response',
+        'send' => 'Send reply',
+        'sent' => 'Reply sent to the customer.',
         'citations' => 'Sources used',
         'ungrounded_title' => 'Ungrounded —',
         'ungrounded_body' => 'no help-centre article matched this ticket. Verify every claim before sending.',
@@ -114,5 +118,15 @@ return [
         'error_generic' => 'The draft could not be generated. Try again.',
         'error_retryable' => 'The AI service is busy. Try again in a moment.',
         'error_forbidden' => 'You do not have permission to generate drafts.',
+    ],
+    'sla' => [
+        // SLA first-response tracking (FR-3.3).
+        'due_in' => 'Due in',
+        'overdue' => 'Overdue by',
+        'answered_in_time' => 'Answered in time',
+        'answered_late' => 'Answered late',
+        'unit_day' => 'd',
+        'unit_hour' => 'h',
+        'unit_minute' => 'min',
     ],
 ];

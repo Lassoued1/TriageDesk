@@ -31,4 +31,9 @@ return [
         'unknown_model' => 'Ce modèle n’a pas de tarif configuré.',
         'duplicate_category' => 'Cette catégorie existe déjà.',
     ],
+    'sla' => [
+        'title' => 'Objectifs de première réponse',
+        'minutes' => 'minutes',
+        'help' => 'S’applique aux tickets ouverts à partir de maintenant. Les échéances déjà fixées sur les tickets en cours ne bougent pas — un SLA est une promesse faite à l’arrivée du ticket.',
+    ],
 ];

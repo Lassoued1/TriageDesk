@@ -4,8 +4,10 @@
             &larr; {{ __('workspace.nav.list') }}
         </a>
         <h1 class="mt-2 text-xl font-semibold tracking-tight">{{ $ticket->subject }}</h1>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {{ $ticket->requester_name }} &lt;{{ $ticket->requester_email }}&gt;
+        <p class="mt-1 flex flex-wrap items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+            <span>{{ $ticket->requester_name }} &lt;{{ $ticket->requester_email }}&gt;</span>
+            {{-- SLA countdown (FR-3.3), S4 --}}
+            <x-sla-badge :ticket="$ticket" />
         </p>
     </div>
 

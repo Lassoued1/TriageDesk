@@ -35,11 +35,15 @@
                         >
                             <p class="truncate text-sm font-medium">{{ $ticket->subject }}</p>
                             <p class="mt-1 truncate text-xs text-gray-500 dark:text-gray-400">{{ $ticket->requester_name }}</p>
-                            @if ($ticket->priority)
-                                <span class="mt-2 inline-block rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                                    {{ __('workspace.priority.'.$ticket->priority->value) }}
-                                </span>
-                            @endif
+                            <div class="mt-2 flex flex-wrap items-center gap-1">
+                                @if ($ticket->priority)
+                                    <span class="inline-block rounded bg-gray-100 px-1.5 py-0.5 text-xs font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-300">
+                                        {{ __('workspace.priority.'.$ticket->priority->value) }}
+                                    </span>
+                                @endif
+                                {{-- SLA countdown (FR-3.3), S2 --}}
+                                <x-sla-badge :ticket="$ticket" />
+                            </div>
                         </div>
                     @empty
                         <p class="px-1 py-6 text-center text-xs text-gray-400 dark:text-gray-600">{{ __('workspace.board.empty') }}</p>
