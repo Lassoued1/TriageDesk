@@ -9,6 +9,7 @@ use App\Enums\MessageKind;
 use App\Enums\TicketStatus;
 use App\Enums\UserRole;
 use App\Jobs\TriageTicket;
+use App\Models\CannedResponse;
 use App\Models\DraftCitation;
 use App\Models\Ticket;
 use App\Models\User;
@@ -125,6 +126,7 @@ final class TicketDetail extends Component
         return view('livewire.workspace.ticket-detail', [
             'draft' => $draft,
             'draftLanguage' => $this->draftLanguage(),
+            'cannedResponses' => $this->cannedResponses(),
             'citations' => $draft?->citations->map(fn (DraftCitation $citation): array => [
                 'id' => (string) $citation->article_id,
                 'title' => $citation->article_title,
@@ -138,6 +140,32 @@ final class TicketDetail extends Component
                 ->orderBy('name')
                 ->get(),
         ]);
+    }
+
+    /**
+     * Snippets offered in the reply editor (FR-3.4), narrowed to the ticket's
+     * language when there is anything written in it.
+     *
+     * The fallback matters: filtering strictly would leave a German ticket with
+     * an empty picker, which is worse than offering an English snippet the
+     * agent can adapt.
+     *
+     * @return list<array{title: string, body: string}>
+     */
+    private function cannedResponses(): array
+    {
+        $all = CannedResponse::query()->orderBy('title')->get();
+        $matching = $all->where('locale.value', $this->ticket->language);
+
+        $offered = $matching->isNotEmpty() ? $matching : $all;
+
+        $snippets = [];
+
+        foreach ($offered as $canned) {
+            $snippets[] = ['title' => $canned->title, 'body' => $canned->body];
+        }
+
+        return $snippets;
     }
 
     /**

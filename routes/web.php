@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\DownloadAttachmentController;
 use App\Http\Controllers\RerunTriageController;
+use App\Http\Controllers\SendReplyController;
 use App\Http\Controllers\StreamDraftController;
 use App\Http\Controllers\Webhooks\InboundEmailController;
 use App\Livewire\Admin\SettingsPage;
@@ -48,6 +49,9 @@ Route::middleware('auth')->group(function (): void {
     // Streamed reply draft (§6.5, FR-4.3) — text/event-stream, drafts only:
     // this route cannot send anything to a customer (invariant #1).
     Route::post('/tickets/{ticket}/drafts', StreamDraftController::class)->name('tickets.drafts.stream');
+    // The single outbound path to a customer (§6.5, FR-4.5). Every send records
+    // the approving agent — there is no auto-send anywhere (invariant #1).
+    Route::post('/tickets/{ticket}/reply', SendReplyController::class)->name('tickets.reply');
     // Attachment download (FR-1.6) — private disk, served behind auth.
     Route::get('/attachments/{attachment}', DownloadAttachmentController::class)->name('attachments.download');
 

@@ -1,0 +1,1 @@
+{{ $reply->body_text }}
