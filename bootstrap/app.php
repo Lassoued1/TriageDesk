@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Middleware\SetLocale;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -23,6 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->redirectGuestsTo('/login');
         $middleware->redirectUsersTo('/dashboard');
+
+        // Appended, so it runs after the session has started and the user can be
+        // resolved — both of which the locale is read from (FR-6.3).
+        $middleware->appendToGroup('web', SetLocale::class);
 
         // Inbound provider webhooks are external POSTs: no CSRF token, they are
         // authenticated by signature instead (FR-1.7).

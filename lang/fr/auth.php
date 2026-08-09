@@ -19,4 +19,18 @@ return [
     ],
 
     'sign_out' => 'Se déconnecter',
+
+    // Rôles (FR-6.1), affichés dans l'en-tête à côté de l'utilisateur connecté.
+    'role' => [
+        'admin' => 'Administrateur',
+        'agent' => 'Agent',
+        'guest' => 'Invité',
+    ],
+
+    // Chaque langue se nomme dans sa propre langue : elle doit être
+    // reconnaissable par celui qui la cherche, pas par celui qui l'a déjà.
+    'locale' => [
+        'en' => 'English',
+        'fr' => 'Français',
+    ],
 ];

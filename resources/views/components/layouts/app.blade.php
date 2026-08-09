@@ -26,8 +26,9 @@
                     </nav>
                 @endauth
             </div>
-            @auth
-                <div class="flex items-center gap-3 text-sm">
+            <div class="flex items-center gap-3 text-sm">
+                <x-locale-switch />
+                @auth
                     <span class="text-gray-500 dark:text-gray-400">
                         {{ auth()->user()->name }} · {{ auth()->user()->role->label() }}
                     </span>
@@ -37,8 +38,8 @@
                             {{ __('auth.sign_out') }}
                         </button>
                     </form>
-                </div>
-            @endauth
+                @endauth
+            </div>
         </div>
     </header>
 

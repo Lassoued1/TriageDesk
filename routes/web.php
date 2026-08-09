@@ -9,6 +9,7 @@ use App\Http\Controllers\ExportTicketsController;
 use App\Http\Controllers\RerunTriageController;
 use App\Http\Controllers\SendReplyController;
 use App\Http\Controllers\StreamDraftController;
+use App\Http\Controllers\SwitchLocaleController;
 use App\Http\Controllers\Webhooks\InboundEmailController;
 use App\Livewire\Admin\SettingsPage;
 use App\Livewire\Analytics\Dashboards;
@@ -27,6 +28,10 @@ Route::redirect('/', '/dashboard');
 // Public ticket form (FR-1.2) — un-authenticated intake channel; abuse
 // protection (honeypot + per-IP rate limit) lives in the component (FR-1.7).
 Route::get('/contact', TicketForm::class)->name('contact');
+
+// Locale switch (FR-6.3) — outside the auth group on purpose: the login screen
+// and the contact form are where a French visitor lands first.
+Route::post('/locale/{locale}', SwitchLocaleController::class)->name('locale.switch');
 
 // Public inbound-email webhook (FR-1.1) — signature-verified, rate-limited.
 Route::post('/webhooks/inbound-email', InboundEmailController::class)

@@ -69,7 +69,10 @@
                 @enderror
             </div>
 
-            {{-- Honeypot: hidden from people, irresistible to bots (FR-1.7). --}}
+            {{-- Honeypot: hidden from people, irresistible to bots (FR-1.7).
+                 The one string in the app left untranslated on purpose — no
+                 human ever reads it, and a bot looking for "website" should
+                 keep finding it whatever the visitor's language is. --}}
             <div class="hidden" aria-hidden="true">
                 <label for="website">Website</label>
                 <input wire:model="website" id="website" type="text" tabindex="-1" autocomplete="off">

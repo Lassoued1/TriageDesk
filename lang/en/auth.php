@@ -19,4 +19,18 @@ return [
     ],
 
     'sign_out' => 'Sign out',
+
+    // Roles (FR-6.1), shown in the header next to the signed-in user.
+    'role' => [
+        'admin' => 'Admin',
+        'agent' => 'Agent',
+        'guest' => 'Guest',
+    ],
+
+    // Each locale names itself in its own language, so it is recognisable to
+    // the person looking for it rather than to the one already served.
+    'locale' => [
+        'en' => 'English',
+        'fr' => 'Français',
+    ],
 ];

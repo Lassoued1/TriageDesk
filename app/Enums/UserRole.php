@@ -46,12 +46,14 @@ enum UserRole: string
         return $this === self::Guest;
     }
 
+    /**
+     * The role as shown to a person, in their language (FR-6.3).
+     *
+     * Two of the three read the same in English and French, which is precisely
+     * why this was hardcoded English for three sprints without looking wrong.
+     */
     public function label(): string
     {
-        return match ($this) {
-            self::Admin => 'Admin',
-            self::Agent => 'Agent',
-            self::Guest => 'Guest',
-        };
+        return __('auth.role.'.$this->value);
     }
 }
