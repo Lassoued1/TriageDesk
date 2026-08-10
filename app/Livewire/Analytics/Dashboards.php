@@ -9,6 +9,7 @@ use App\Support\Metrics\AiMetrics;
 use App\Support\Metrics\CostMetrics;
 use App\Support\Metrics\MetricWindow;
 use App\Support\Metrics\OpsMetrics;
+use App\Support\Settings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Livewire\Attributes\Layout;
@@ -65,6 +66,10 @@ final class Dashboards extends Component
                 'totalCost' => $cost->totalCost($since),
                 'averageCostPerTicket' => $cost->averageCostPerTicket($since),
                 'cacheHitRate' => $cost->cacheHitRate($since),
+                // Recomputed on render rather than stored by the hourly command:
+                // a banner driven by a flag would keep shouting after the day
+                // rolled over, or stay quiet for an hour after spend spiked.
+                'costAlarm' => $this->alarm($cost),
             ],
             default => [
                 'volumeByDay' => $ops->volumeByDay($since),
@@ -77,5 +82,19 @@ final class Dashboards extends Component
         };
 
         return view('livewire.analytics.dashboards', [...$data, 'activeTab' => $tab, 'activeDays' => $days]);
+    }
+
+    /**
+     * Today's spend against the configured daily budget, or null when it is
+     * within it (FR-6.2).
+     *
+     * @return array{spend: float, threshold: float}|null
+     */
+    private function alarm(CostMetrics $cost): ?array
+    {
+        $threshold = app(Settings::class)->dailyCostAlarmEur();
+        $spend = $cost->totalCost(now()->startOfDay());
+
+        return $spend > $threshold ? ['spend' => $spend, 'threshold' => $threshold] : null;
     }
 }

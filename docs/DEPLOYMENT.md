@@ -77,7 +77,9 @@ Deploy is a single job with an environment protection rule (`production`, manual
 
 ## 6. Backups & restore
 
-- **What**: nightly `pg_dump -Fc` + `storage/app` (attachments), 02:00 UTC.
+Implemented by `ops/backup.sh` (nightly cron) and `ops/restore.sh` (drills and real restores). Both abort on the first error: a script that carries on past a failure produces an archive nobody can restore from, and the day you find out is the worst possible one.
+
+- **What**: nightly `pg_dump -Fc` + `storage/app` (attachments), 02:00 UTC. Both, always — the dump holds attachment *metadata*, so a database-only backup restores tickets whose files 404.
 - **Rotation**: 7 daily + 4 weekly, encrypted with `age` before upload.
 - **Where**: VPS-local `/srv/backups` + offsite Hetzner Storage Box via `rclone`.
 - **Restore drill** (quarterly, and once before go-live): fresh compose stack → `pg_restore` latest dump → app boots → spot-check 3 tickets. Documented result logged in the ops journal section of this file.
@@ -88,20 +90,32 @@ Deploy is a single job with an environment protection rule (`production`, manual
 |---|---|---|
 | Uptime `/up` | UptimeRobot (free) | Email on 2 consecutive failures |
 | Queue health | Horizon dashboard (admin-gated) | Failed-job threshold notification |
-| AI spend | In-app daily cost alarm (FR-6.2) + hard spend limit on the Anthropic key | Dashboard banner + log event |
+| AI spend | `ai:cost-alarm`, scheduled hourly against the day's budget (FR-6.2) + hard spend limit on the Anthropic key | Dashboard banner + `ai_cost_alarm` log event |
 | Errors | JSON logs (`daily` channel, 14-day rotation); optional Sentry | Review on deploy + weekly |
 | Disk | `df` check in the nightly backup script | Email if > 80 % |
 
 ## 8. Go-live
 
 ### 8.1 Pre-deploy checklist
+
+Run `php artisan triagedesk:preflight` on the server first. It decides everything
+a machine can decide — `APP_DEBUG`, `APP_KEY`, HTTPS `APP_URL`, database and
+migrations, attachment storage, Anthropic key presence, webhook secret, a mail
+transport that actually delivers, the retention window, and the data gaps that
+boot perfectly while being broken (no SLA policy, no active category, no
+published article, demo mode with no guest account). It exits non-zero if the
+deployment is unfit; `--strict` also fails on warnings.
+
+What is left is the list that genuinely needs a person:
+
 - [ ] CI quality stage green on the release tag; golden report reviewed
 - [ ] Release gate of TEST_PLAN §2 satisfied (all sprint checklists logged)
+- [ ] `triagedesk:preflight` green on the server
+- [ ] `ai:ping` answers (proves the key works, not just that it is set)
 - [ ] DNS A record → VPS; Caddy issues TLS; HSTS on
-- [ ] `.env` complete on server (matrix §4 + SPEC §7.1); `APP_DEBUG=false`; prod Anthropic key with spend limit
+- [ ] Anthropic key has a provider-side spend limit
 - [ ] ufw allows only 22/80/443; SSH keys-only + fail2ban active; unattended-upgrades on
-- [ ] Backup cron installed; **restore drill executed once**
-- [ ] Demo seed + guest account ready; `TRIAGEDESK_DEMO_MODE=true`
+- [ ] Backup cron installed (`ops/backup.sh`); **restore drill executed once** (`ops/restore.sh`), logged in §14
 
 ### 8.2 Deploy steps
 1. Tag `vX.Y.Z` → approve the `production` environment in Actions.
@@ -154,3 +168,31 @@ Deploy is a single job with an environment protection rule (`production`, manual
 | Email provider (free tier volume) | 0 |
 | Claude API (demo pre-generates AI output; smoke + golden runs) | ≈ 1–3 |
 | **Total** | **≈ 6–8 — within NFR-7 (< €10)** |
+
+---
+
+## 14. Ops journal
+
+Append-only. Restore drills, incidents, and anything a future reader would
+otherwise have to reconstruct from commit history. A drill that is not written
+down did not happen — the point of the entry is the date, so the next quarterly
+one is visibly overdue.
+
+| Date | Event | Result | By |
+|---|---|---|---|
+| — | First restore drill | *pending — required before go-live (§8.1)* | — |
+
+---
+
+## 15. Operator command reference
+
+| Command | When | Notes |
+|---|---|---|
+| `php artisan triagedesk:preflight` | Before every deploy, and after a restore | Exits non-zero if the deployment is unfit. `--strict` also fails on warnings. Spends nothing. |
+| `php artisan ai:ping` | Incident: triage retrying, drafts failing (§10) | One real call through the gateway — proves the key and the network, costs a few tokens, and lands in `ai_calls` like any other call. |
+| `php artisan ai:cost-alarm` | Hourly by the scheduler | Compares spend since midnight to the daily threshold (FR-6.2). Keeps warning while the day stays over budget: the condition is still true. |
+| `php artisan tickets:purge` | Daily by the scheduler | Retention (NFR-4). `--dry-run` to preview, `--days` to override. Reports how many unclosed tickets it took. |
+| `php artisan gdpr:anonymize {email}` | Within 30 days of an erasure request | Keeps the statistics, removes the person. Log the execution in §14. |
+| `php artisan demo:reset` | Nightly when `TRIAGEDESK_DEMO_MODE=true` | Truncates and reseeds (§12). Refuses without the flag. |
+| `ops/backup.sh` | Nightly cron | §6. |
+| `ops/restore.sh <db> [storage]` | Quarterly drill, and real restores | Requires `I_UNDERSTAND_THIS_OVERWRITES=yes`; ends by running preflight. |

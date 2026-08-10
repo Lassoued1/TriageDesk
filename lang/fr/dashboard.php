@@ -33,6 +33,7 @@ return [
         'total' => 'Dépense IA totale',
         'per_ticket' => 'Dépense par ticket',
         'cache_hit' => 'Taux d’utilisation du cache',
+        'alarm' => 'La dépense IA du jour atteint :spend €, au-delà du seuil de :threshold €. Vérifiez la file avant que la boucle ne tourne toute la nuit.',
         'per_day' => 'Euros par jour',
         'tokens_per_day' => 'Jetons par jour',
         'cache_help' => 'Un taux de cache à 0 % est une lecture exacte, pas une panne : le fournisseur ne met en cache qu’un préfixe dépassant un minimum propre au modèle (~1 k jetons), et nos prompts système sont plus courts, donc le point de césure est accepté puis ignoré. La dépense par ticket divise la dépense IA totale par les tickets ouverts sur la période — les appels IA ne portent pas d’identifiant de ticket, c’est donc un ratio, pas une facture par ticket.',

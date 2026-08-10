@@ -33,6 +33,7 @@ return [
         'total' => 'Total AI spend',
         'per_ticket' => 'Spend per ticket',
         'cache_hit' => 'Prompt-cache hit rate',
+        'alarm' => 'Today’s AI spend is €:spend, past the €:threshold daily alarm. Check the queue for a retry loop before it runs all night.',
         'per_day' => 'Euros per day',
         'tokens_per_day' => 'Tokens per day',
         'cache_help' => 'A 0 % cache hit rate is a true reading, not a fault: the provider only caches a prompt prefix above a model-dependent minimum (~1k tokens), and our system prompts are shorter than that, so the cache breakpoint is accepted and ignored. Spend per ticket divides total AI spend by tickets opened in the period — AI calls carry no ticket id, so it is a rate, not a per-ticket bill.',

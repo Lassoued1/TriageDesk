@@ -22,3 +22,8 @@ if (Config::boolean('triagedesk.demo_mode')) {
 // the privacy page, and a promise that only holds when someone remembers to run
 // a command is not one. Runs before the demo reset so the two never overlap.
 Schedule::command('tickets:purge')->dailyAt('02:30')->withoutOverlapping();
+
+// Spend alarm (FR-6.2, DEPLOYMENT §7). Hourly against the day's budget, not
+// nightly: a runaway loop found tomorrow has already spent what it was going
+// to spend.
+Schedule::command('ai:cost-alarm')->hourly()->withoutOverlapping();

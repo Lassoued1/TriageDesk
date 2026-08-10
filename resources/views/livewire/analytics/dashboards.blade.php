@@ -80,6 +80,14 @@
 
         <p class="mt-4 text-xs text-gray-500 dark:text-gray-400">{{ __('dashboard.ai.acceptance_help') }}</p>
     @else
+        {{-- The alarm surfaces where the money is being read about, not only in
+             a log nobody opens on a good day (FR-6.2, DEPLOYMENT §7). --}}
+        @if ($costAlarm !== null)
+            <div class="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+                {{ __('dashboard.cost.alarm', ['spend' => number_format($costAlarm['spend'], 4), 'threshold' => number_format($costAlarm['threshold'], 2)]) }}
+            </div>
+        @endif
+
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <x-stat :label="__('dashboard.cost.total')" :value="$totalCost" unit="€" :precision="4" />
             <x-stat :label="__('dashboard.cost.per_ticket')" :value="$averageCostPerTicket" unit="€" :precision="4" />
