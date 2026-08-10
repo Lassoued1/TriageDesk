@@ -3,9 +3,12 @@
 declare(strict_types=1);
 
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\DemoLoginController;
 use App\Http\Controllers\DownloadAttachmentController;
 use App\Http\Controllers\ExportMetricsController;
 use App\Http\Controllers\ExportTicketsController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\PrivacyController;
 use App\Http\Controllers\RerunTriageController;
 use App\Http\Controllers\SendReplyController;
 use App\Http\Controllers\StreamDraftController;
@@ -23,11 +26,21 @@ use App\Livewire\Workspace\TicketDetail;
 use App\Livewire\Workspace\TicketList;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/dashboard');
+// S10: the demo landing for a signed-out visitor when demo mode is on, and the
+// dashboard redirect otherwise (FR-6.4).
+Route::get('/', HomeController::class)->name('home');
+
+// One-click read-only guest sign-in (FR-6.4). 404s unless demo mode is on.
+Route::post('/demo/login', DemoLoginController::class)
+    ->middleware('throttle:6,1')
+    ->name('demo.login');
 
 // Public ticket form (FR-1.2) — un-authenticated intake channel; abuse
 // protection (honeypot + per-IP rate limit) lives in the component (FR-1.7).
 Route::get('/contact', TicketForm::class)->name('contact');
+
+// Privacy notice (NFR-4) — public: the people it concerns have no account.
+Route::get('/privacy', PrivacyController::class)->name('privacy');
 
 // Locale switch (FR-6.3) — outside the auth group on purpose: the login screen
 // and the contact form are where a French visitor lands first.

@@ -12,6 +12,7 @@ return [
     'message' => 'How can we help?',
     'submit' => 'Send message',
     'throttle' => 'Too many submissions. Please try again in :seconds seconds.',
+    'privacy' => 'What we do with your message',
     'success' => [
         'heading' => 'Thanks — we’ve got your message.',
         'body' => 'A support agent will reply to your email shortly.',

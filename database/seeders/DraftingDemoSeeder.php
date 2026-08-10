@@ -18,6 +18,7 @@ use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 
@@ -40,10 +41,13 @@ final class DraftingDemoSeeder extends Seeder
 
     public function run(): void
     {
-        // These accounts have a published password. They must never exist on a
-        // real deployment.
-        if (App::environment('production')) {
-            throw new RuntimeException('DraftingDemoSeeder must not run in production.');
+        // These accounts have a published password, so they must never exist on
+        // a deployment holding real conversations. The public demo *is* a
+        // production deployment, though, and published credentials are the
+        // point of it — so the gate is the demo flag, not the environment
+        // (FR-6.4, §7.1).
+        if (App::environment('production') && ! Config::boolean('triagedesk.demo_mode')) {
+            throw new RuntimeException('DraftingDemoSeeder needs TRIAGEDESK_DEMO_MODE to run in production.');
         }
 
         $this->users();

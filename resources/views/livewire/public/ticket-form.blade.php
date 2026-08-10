@@ -85,6 +85,14 @@
                 <span wire:loading.remove wire:target="submit">{{ __('contact.submit') }}</span>
                 <span wire:loading wire:target="submit">…</span>
             </button>
+
+            {{-- On the form itself, not somewhere to be hunted for afterwards:
+                 this is the moment the person decides to hand data over. --}}
+            <p class="text-center text-xs text-gray-500 dark:text-gray-400">
+                <a href="{{ route('privacy') }}" class="underline hover:text-gray-800 dark:hover:text-gray-200">
+                    {{ __('contact.privacy') }}
+                </a>
+            </p>
         </form>
     @endif
 </div>

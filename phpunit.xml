@@ -18,6 +18,11 @@
         </include>
     </source>
     <php>
+        <!-- The demo-dataset tests (§7.2) build 121 tickets through the real
+             model events, several times over in one process. That does not fit
+             in PHP's default 128M, and the whole suite dies on whichever test
+             happens to be running when the ceiling is hit. -->
+        <ini name="memory_limit" value="512M"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BCRYPT_ROUNDS" value="4"/>

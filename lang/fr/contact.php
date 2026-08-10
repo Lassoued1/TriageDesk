@@ -12,6 +12,7 @@ return [
     'message' => 'Comment pouvons-nous vous aider ?',
     'submit' => 'Envoyer le message',
     'throttle' => 'Trop d’envois. Veuillez réessayer dans :seconds secondes.',
+    'privacy' => 'Ce que nous faisons de votre message',
     'success' => [
         'heading' => 'Merci — nous avons bien reçu votre message.',
         'body' => 'Un agent du support répondra à votre e-mail sous peu.',

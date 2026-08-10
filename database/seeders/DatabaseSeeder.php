@@ -16,8 +16,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Enough to sign in and walk the Sprint 3 drafting demo (§8). Sprint 4
-        // replaces this with the full ~120-ticket dataset behind `demo:reset`.
-        $this->call(DraftingDemoSeeder::class);
+        // The full §7.2 demo dataset, which itself calls DraftingDemoSeeder for
+        // the accounts and the Sprint 3 walkthrough ticket (FR-6.4).
+        $this->call(DemoSeeder::class);
     }
 }
