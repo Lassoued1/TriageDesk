@@ -139,7 +139,10 @@ final class TicketDetail extends Component
                 ->whereIn('role', [UserRole::Admin->value, UserRole::Agent->value])
                 ->orderBy('name')
                 ->get(),
-        ]);
+        ])
+            // The subject, not "Ticket": an agent working five tickets at once
+            // picks the right tab from the title alone.
+            ->title($this->ticket->subject);
     }
 
     /**

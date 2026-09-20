@@ -136,6 +136,16 @@
 
 > Filled in at the end of each sprint — keep 3 lines each: what worked / what didn't / one change for next sprint. Manual-checklist results (TEST_PLAN §8) are logged here too.
 
+- **S4 —** _Code-complete (405 tests / 1291 assertions green; Pint + Larastan clean). Exit gate **open** — see the checklist below._
+  - **Checklist S4 (TEST_PLAN §8), verified 2026-08-11:**
+    - Dashboards match the seeded data ✅ — three figures pointed against raw SQL: median FRT 33.0 min, SLA compliance 80.7 % (96 settled of 119), total spend €0.53910; category mix 37/36/24/24 against the §7.2 target of 30/30/20/20.
+    - SLA badge counts down ✅ — measured in a real browser: "Due in 1 h 24 min" → "1 h 23 min" after 70 s. (A 35 s check is inconclusive: the floored minute need not change.)
+    - `demo:reset` restores the seeded counts ✅ — TC-ADM-03, plus repeated by hand.
+    - Locale switch flips the whole UI ⏳ — automated evidence only (`LocaleTest`, and `NoRawTranslationKeyTest` across ten screens). **Awaiting the human walkthrough §8 intends.**
+    - Guest browses with every mutating control gone ⏳ — automated evidence only (TC-ADM-03 refuses every write route; the guest screenshots show the controls absent). **Awaiting the human walkthrough.**
+    - Lighthouse a11y ≥ 90 ✅ — **100 on all five audited screens** (login, contact form, S2 board, S4 ticket detail, S7 dashboards), re-runnable with `node ops/a11y.mjs`. The first run scored 96 on the ticket detail: muted text at `text-gray-400` on white gives a 2.6:1 ratio at 12 px, against the 4.5:1 AA floor NFR-6 asks for. Eighteen light-mode and twelve dark-mode occurrences of the same pattern — empty states and secondary labels across eight screens — were raised a step in both themes. Lighthouse only audits the light theme; the dark variants were as bad and are fixed too.
+    - NFR-1 stopwatch protocol ❌ — **needs a deployed instance, which does not exist yet.**
+  - **Ordering note:** the stopwatch item asks for the deployed instance, while DEPLOYMENT §8.2 starts the deploy *with* the tag. The gate cannot be green before tagging as written. Read the tag as marking the code and the deployed-instance items as belonging to the go-live checklist that follows it, logged in DEPLOYMENT §14.
 - **S0 —** _pending_
 - **S1 —** _Done (109 tests / 376 assertions green on Postgres; Pint + Larastan clean)._
   - **Worked:** DB-less unit tests (parser, thread matcher, permission matrix) gave instant local signal; three intake channels share one persistence path (`InboundEmailIntake`) and status/assignment changes share `TicketWorkflow`, so auditing (FR-3.5) is guaranteed in one place.

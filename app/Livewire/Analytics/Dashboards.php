@@ -81,7 +81,8 @@ final class Dashboards extends Component
             ],
         };
 
-        return view('livewire.analytics.dashboards', [...$data, 'activeTab' => $tab, 'activeDays' => $days]);
+        return view('livewire.analytics.dashboards', [...$data, 'activeTab' => $tab, 'activeDays' => $days])
+            ->title(__('dashboard.title'));
     }
 
     /**

@@ -2,24 +2,24 @@
     <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
             <h1 class="text-xl font-semibold tracking-tight">{{ __('dashboard.title') }}</h1>
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ __('dashboard.subtitle') }}</p>
+            <p class="mt-1 text-sm text-ink-soft">{{ __('dashboard.subtitle') }}</p>
         </div>
 
         <div class="flex items-center gap-4">
             {{-- Every figure on every tab, for the window on screen (FR-5.4). --}}
-            <a href="{{ route('exports.metrics', ['days' => $activeDays]) }}" class="text-xs font-medium text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200">
+            <a href="{{ route('exports.metrics', ['days' => $activeDays]) }}" class="text-xs font-medium text-ink-soft hover:text-ink">
                 {{ __('dashboard.export') }}
             </a>
 
-            <div class="flex gap-1 rounded-md border border-gray-200 p-0.5 dark:border-gray-800">
+            <div class="flex gap-1 rounded-md border border-line p-0.5">
                 @foreach ($this->windows() as $window)
                     <button
                         wire:click="$set('days', {{ $window }})"
                         type="button"
                         @class([
                             'rounded px-2.5 py-1 text-xs font-medium',
-                            'bg-indigo-600 text-white' => $activeDays === $window,
-                            'text-gray-600 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800' => $activeDays !== $window,
+                            'bg-accent text-accent-on' => $activeDays === $window,
+                            'text-ink-soft hover:bg-raised' => $activeDays !== $window,
                         ])
                     >
                         {{ __('dashboard.days', ['count' => $window]) }}
@@ -29,15 +29,15 @@
         </div>
     </div>
 
-    <nav class="mb-5 flex gap-1 border-b border-gray-200 dark:border-gray-800">
+    <nav class="mb-5 flex gap-1 border-b border-line">
         @foreach (['ops', 'ai', 'cost'] as $name)
             <button
                 wire:click="$set('tab', '{{ $name }}')"
                 type="button"
                 @class([
                     '-mb-px border-b-2 px-3 py-2 text-sm font-medium',
-                    'border-indigo-600 text-indigo-600 dark:text-indigo-400' => $activeTab === $name,
-                    'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200' => $activeTab !== $name,
+                    'border-accent text-accent' => $activeTab === $name,
+                    'border-transparent text-ink-soft hover:text-ink' => $activeTab !== $name,
                 ])
             >
                 {{ __('dashboard.tab.'.$name) }}
@@ -74,16 +74,16 @@
         <div class="mt-4">
             <x-panel :title="__('dashboard.ai.confidence')">
                 @include('livewire.analytics.partials.bars', ['rows' => $confidence])
-                <p class="mt-3 text-xs text-gray-500 dark:text-gray-400">{{ __('dashboard.ai.confidence_help') }}</p>
+                <p class="mt-3 text-xs text-ink-soft">{{ __('dashboard.ai.confidence_help') }}</p>
             </x-panel>
         </div>
 
-        <p class="mt-4 text-xs text-gray-500 dark:text-gray-400">{{ __('dashboard.ai.acceptance_help') }}</p>
+        <p class="mt-4 text-xs text-ink-soft">{{ __('dashboard.ai.acceptance_help') }}</p>
     @else
         {{-- The alarm surfaces where the money is being read about, not only in
              a log nobody opens on a good day (FR-6.2, DEPLOYMENT §7). --}}
         @if ($costAlarm !== null)
-            <div class="mb-4 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+            <div class="mb-4 rounded-lg border border-warn-line bg-warn-bg px-4 py-3 text-sm text-warn">
                 {{ __('dashboard.cost.alarm', ['spend' => number_format($costAlarm['spend'], 4), 'threshold' => number_format($costAlarm['threshold'], 2)]) }}
             </div>
         @endif
@@ -113,6 +113,6 @@
         </div>
 
         {{-- Honest rather than reassuring: 0 % here is a real reading, not a bug. --}}
-        <p class="mt-4 text-xs text-gray-500 dark:text-gray-400">{{ __('dashboard.cost.cache_help') }}</p>
+        <p class="mt-4 text-xs text-ink-soft">{{ __('dashboard.cost.cache_help') }}</p>
     @endif
 </div>

@@ -40,6 +40,12 @@ use Illuminate\Support\Facades\Hash;
  * numbers every morning — otherwise a README screenshot goes stale on its own
  * and a reviewer cannot tell a seeded quirk from a bug.
  *
+ * Deterministic is not the same as uniform, though, and the first version
+ * conflated them: four tickets every single day produced a volume chart that
+ * was a flat line — the one shape real support traffic never has. Daily volume
+ * now follows the week and carries one incident, and is still identical on
+ * every reseed.
+ *
  * Rows are written with forceCreate: the timestamps are the whole point of the
  * dataset, and `created_at` is not mass-assignable on any of these models.
  *
@@ -51,6 +57,9 @@ final class DemoSeeder extends Seeder
     private const TICKETS = 120;
 
     private const DAYS = 30;
+
+    /** Days into the window where the queue gets hit. */
+    private const INCIDENT_DAY = 19;
 
     private const PASSWORD = 'password';
 
@@ -142,9 +151,11 @@ final class DemoSeeder extends Seeder
         // are computed by the observer, not hardcoded — but committing each of
         // the ~900 statements separately turned a two-second seed into a
         // fifteen-second one, and this runs nightly.
-        DB::transaction(function () use ($categories, $agents): void {
+        $schedule = $this->schedule();
+
+        DB::transaction(function () use ($categories, $agents, $schedule): void {
             for ($i = 0; $i < self::TICKETS; $i++) {
-                $this->ticket($i, $categories, $agents);
+                $this->ticket($i, $schedule[$i], $categories, $agents);
             }
         });
     }
@@ -153,14 +164,21 @@ final class DemoSeeder extends Seeder
      * @param  array<string, string>  $categories
      * @param  array<int, User>  $agents
      */
-    private function ticket(int $i, array $categories, array $agents): void
+    private function ticket(int $i, Carbon $openedAt, array $categories, array $agents): void
     {
-        $openedAt = $this->openedAt($i);
-        $language = $this->pick($i, ['fr', 'fr', 'fr', 'en', 'en']);           // ~60 / 40
+        // The mix lengths are pairwise coprime, and that is the whole trick.
+        // Indexing every dimension on $i % 10 locked them together: category and
+        // status shared a modulus, so one board column held one category, which
+        // held one subject — and the dataset quietly asserted that no account
+        // issue is ever resolved. Different strides on the same modulus do not
+        // help either: 3i and 7i mod 10 are both bijections of i mod 10, so one
+        // still determines the other. Coprime lengths (7, 10, 9, 11, 13) only
+        // realign after 90090 tickets, which is 750 times more than we seed.
+        $language = $this->pick($i, ['fr', 'fr', 'fr', 'fr', 'en', 'en', 'en']);                    // 57 / 43
         $category = $this->pick($i, ['billing', 'billing', 'billing', 'technical', 'technical', 'technical', 'account', 'account', 'other', 'other']);
-        $priority = $this->pick($i, [TicketPriority::P3, TicketPriority::P2, TicketPriority::P3, TicketPriority::P1, TicketPriority::P4, TicketPriority::P2, TicketPriority::P3, TicketPriority::P4, TicketPriority::P2, TicketPriority::P3]);
-        $sentiment = $this->pick($i, [Sentiment::Neutral, Sentiment::Negative, Sentiment::Neutral, Sentiment::Negative, Sentiment::Neutral, Sentiment::Positive, Sentiment::Negative, Sentiment::Neutral, Sentiment::Negative, Sentiment::Neutral]);
-        $status = $this->pick($i, [TicketStatus::Resolved, TicketStatus::Resolved, TicketStatus::Open, TicketStatus::Resolved, TicketStatus::Closed, TicketStatus::Resolved, TicketStatus::Waiting, TicketStatus::Open, TicketStatus::Resolved, TicketStatus::New]);
+        $status = $this->pick($i, [TicketStatus::Resolved, TicketStatus::Open, TicketStatus::Resolved, TicketStatus::Waiting, TicketStatus::Resolved, TicketStatus::New, TicketStatus::Open, TicketStatus::Resolved, TicketStatus::Closed]);
+        $priority = $this->pick($i, [TicketPriority::P3, TicketPriority::P2, TicketPriority::P3, TicketPriority::P1, TicketPriority::P4, TicketPriority::P2, TicketPriority::P3, TicketPriority::P4, TicketPriority::P2, TicketPriority::P3, TicketPriority::P1]);
+        $sentiment = $this->pick($i, [Sentiment::Neutral, Sentiment::Negative, Sentiment::Neutral, Sentiment::Negative, Sentiment::Neutral, Sentiment::Positive, Sentiment::Negative, Sentiment::Neutral, Sentiment::Negative, Sentiment::Neutral, Sentiment::Positive, Sentiment::Negative, Sentiment::Neutral]);
         [$subject, $body] = $this->conversation($i, $language, $category);
 
         // Created without a first response so the observer computes sla_due_at
@@ -213,10 +231,19 @@ final class DemoSeeder extends Seeder
         // only worth looking at if it has something to report (FR-5.1).
         $late = $i % 11 === 0;
         $unanswered = $i % 23 === 0;
+        $repliedAt = $openedAt->copy()->addMinutes($late ? 540 + $i % 40 : 12 + $i % 45);
+
+        // A ticket that arrived twenty minutes ago has not been answered in nine
+        // hours yet. Writing the reply anyway would put it in the future, which
+        // reads as "5 hours from now" on the thread and quietly poisons the
+        // median first-response time.
+        if ($repliedAt->greaterThan(now())) {
+            $ticket->save();
+
+            return;
+        }
 
         if (! $unanswered) {
-            $repliedAt = $openedAt->copy()->addMinutes($late ? 540 + $i % 40 : 12 + $i % 45);
-
             $ticket->first_response_at = $repliedAt;
 
             $reply = Message::forceCreate([
@@ -246,10 +273,18 @@ final class DemoSeeder extends Seeder
             }
         }
 
-        if (in_array($status, [TicketStatus::Resolved, TicketStatus::Closed], true)) {
-            $ticket->status = $status;
-            $ticket->resolved_at = $openedAt->copy()->addHours(4 + $i % 30);
-            $ticket->closed_at = $status === TicketStatus::Closed ? $openedAt->copy()->addHours(30 + $i % 20) : null;
+        $resolvedAt = $openedAt->copy()->addHours(4 + $i % 30);
+        $closedAt = $openedAt->copy()->addHours(30 + $i % 20);
+
+        // Same rule as the reply: a resolution cannot predate the present. A
+        // ticket young enough that its resolution would land tomorrow simply
+        // has not been resolved yet, which is what the queue looks like anyway.
+        if (in_array($status, [TicketStatus::Resolved, TicketStatus::Closed], true) && $resolvedAt->lessThanOrEqualTo(now())) {
+            $ticket->status = $status === TicketStatus::Closed && $closedAt->greaterThan(now())
+                ? TicketStatus::Resolved
+                : $status;
+            $ticket->resolved_at = $resolvedAt;
+            $ticket->closed_at = $ticket->status === TicketStatus::Closed ? $closedAt : null;
         } elseif ($status === TicketStatus::Waiting) {
             $ticket->status = TicketStatus::Waiting;
         }
@@ -331,17 +366,119 @@ final class DemoSeeder extends Seeder
     }
 
     /**
-     * Spread evenly across the window, four a day, at plausible office hours.
+     * When each of the TICKETS tickets arrived, oldest first.
+     *
+     * @return list<Carbon>
      */
-    private function openedAt(int $i): Carbon
+    private function schedule(): array
     {
-        $day = intdiv($i * self::DAYS, self::TICKETS);
+        $times = [];
+        $cursor = now()->subDays(self::DAYS - 1)->startOfDay();
 
-        return now()
-            ->subDays(self::DAYS - 1 - $day)
-            ->startOfDay()
-            ->addHours(8 + ($i % 9))
-            ->addMinutes(($i * 7) % 60);
+        foreach ($this->dailyVolumes() as $count) {
+            for ($k = 0; $k < $count; $k++) {
+                // Spread across a nine-hour working day, whatever the day's
+                // volume: a busy Monday is denser, not longer.
+                $at = $cursor->copy()->addMinutes((int) round(480 + ($k + 0.5) * (540 / $count)));
+
+                // Today's office hours may not have happened yet. Seeding into
+                // them puts "5 hours from now" on a customer message and hands
+                // the metrics a ticket answered before it arrived; those fall
+                // back to the recent past, spread so they stay distinguishable.
+                $times[] = $at->greaterThan(now()) ? now()->subMinutes(3 + $k * 11) : $at;
+            }
+
+            $cursor = $cursor->addDay();
+        }
+
+        return $times;
+    }
+
+    /**
+     * Tickets opened per day across the window.
+     *
+     * Deterministic but not uniform — the distinction the first version missed.
+     * Four tickets every single day is reproducible and reads as a simulation:
+     * the volume chart is a flat line, which is the one shape real support
+     * traffic never has. Weekends are quiet, weekdays are not identical, and
+     * one day carries an incident.
+     *
+     * @return list<int>
+     */
+    private function dailyVolumes(): array
+    {
+        $weights = [];
+        $cursor = now()->subDays(self::DAYS - 1)->startOfDay();
+
+        for ($day = 0; $day < self::DAYS; $day++) {
+            $weight = match ($cursor->dayOfWeekIso) {
+                7 => 1,          // Sunday
+                6 => 2,          // Saturday
+                1 => 6,          // Monday, catching up on the weekend
+                3, 5 => 4,       // Wednesday, Friday
+                default => 5,
+            };
+
+            // One bad day. A month of support without a spike is a month
+            // nobody has ever worked.
+            $weights[] = $day === self::INCIDENT_DAY ? $weight * 3 : $weight;
+            $cursor = $cursor->addDay();
+        }
+
+        return $this->apportion($weights, self::TICKETS);
+    }
+
+    /**
+     * Split $total across $weights, largest remainder first.
+     *
+     * Every day gets at least one ticket: a zero would put a gap in the volume
+     * chart, and a zero-filled axis is precisely what OpsMetrics is careful to
+     * produce — the dataset should exercise that, not depend on it.
+     *
+     * @param  list<int>  $weights
+     * @return list<int>
+     */
+    private function apportion(array $weights, int $total): array
+    {
+        $sum = array_sum($weights);
+        $counts = [];
+        $remainders = [];
+
+        foreach ($weights as $day => $weight) {
+            $exact = $total * $weight / $sum;
+            $counts[$day] = max(1, (int) floor($exact));
+            $remainders[$day] = $exact - floor($exact);
+        }
+
+        arsort($remainders);
+        $order = array_keys($remainders);
+
+        // The floor and the minimum-of-one both push the sum off $total; hand
+        // the difference to the days with the largest fractional claim, and
+        // take it back from the same list in reverse.
+        while (array_sum($counts) < $total) {
+            foreach ($order as $day) {
+                if (array_sum($counts) >= $total) {
+                    break;
+                }
+
+                $counts[$day]++;
+            }
+        }
+
+        while (array_sum($counts) > $total) {
+            foreach (array_reverse($order) as $day) {
+                if (array_sum($counts) <= $total || $counts[$day] <= 1) {
+                    continue;
+                }
+
+                $counts[$day]--;
+            }
+        }
+
+        ksort($counts);
+
+        return array_values($counts);
     }
 
     /**
@@ -363,22 +500,59 @@ final class DemoSeeder extends Seeder
      */
     private function conversation(int $i, string $language, string $category): array
     {
+        // Three openings per language and category rather than one. With a
+        // single subject per pair, a board column -- which holds one category --
+        // showed the same sentence a dozen times and read as a broken fixture
+        // rather than a support queue.
         $threads = [
             'fr' => [
-                'billing' => ['Facture de juillet incorrecte', 'Bonjour, le montant de ma facture de juillet ne correspond pas à mon abonnement. Pouvez-vous vérifier ?'],
-                'technical' => ['Impossible de me connecter', "Bonjour, depuis la mise à jour je n'arrive plus à me connecter depuis mon téléphone. L'application se ferme aussitôt."],
-                'account' => ['Changer mon adresse de facturation', "Bonjour, j'ai déménagé et je souhaite mettre à jour mon adresse de facturation avant la prochaine échéance."],
-                'other' => ['Question sur le délai de livraison', "Bonjour, ma commande est annoncée pour la semaine prochaine. Est-il possible de l'accélérer ?"],
+                'billing' => [
+                    ['Facture de juillet incorrecte', 'Bonjour, le montant de ma facture de juillet ne correspond pas à mon abonnement. Pouvez-vous vérifier ?'],
+                    ['Prélèvement en double', "Bonjour, j'ai été prélevé deux fois ce mois-ci pour le même abonnement. Merci de régulariser."],
+                    ['Où trouver mes factures ?', 'Bonjour, je ne retrouve plus mes factures des mois précédents dans mon espace client.'],
+                ],
+                'technical' => [
+                    ['Impossible de me connecter', "Bonjour, depuis la mise à jour je n'arrive plus à me connecter depuis mon téléphone. L'application se ferme aussitôt."],
+                    ["L'export ne se termine jamais", 'Bonjour, chaque export que je lance reste bloqué et finit par échouer sans message.'],
+                    ['Application très lente', "Bonjour, depuis hier les pages mettent plus de dix secondes à s'afficher. Est-ce connu ?"],
+                ],
+                'account' => [
+                    ['Changer mon adresse de facturation', "Bonjour, j'ai déménagé et je souhaite mettre à jour mon adresse de facturation avant la prochaine échéance."],
+                    ['Double authentification bloquée', "Bonjour, l'écran de configuration ne m'affiche jamais les codes de secours."],
+                    ['Supprimer mon compte', "Bonjour, je souhaite fermer mon compte et savoir ce qu'il advient de mes données."],
+                ],
+                'other' => [
+                    ['Question sur le délai de livraison', "Bonjour, ma commande est annoncée pour la semaine prochaine. Est-il possible de l'accélérer ?"],
+                    ['Colis sans suivi depuis 4 jours', "Bonjour, la page de suivi n'a pas bougé depuis quatre jours. Pouvez-vous vérifier ?"],
+                    ['Demande de devis', "Bonjour, nous envisageons deux cents postes. Quelqu'un peut-il me rappeler ?"],
+                ],
             ],
             'en' => [
-                'billing' => ['Charged twice this month', 'Hello, I was charged twice for the same subscription this month. Could you look into it?'],
-                'technical' => ['Export keeps failing', 'Hi, every CSV export I start fails after a few seconds with no error message.'],
-                'account' => ['Cannot enable two-factor', 'Hello, the two-factor setup screen never shows me the recovery codes.'],
-                'other' => ['Where is my parcel?', 'Hi, the tracking page has not moved for four days. Can you check on it?'],
+                'billing' => [
+                    ['Charged twice this month', 'Hello, I was charged twice for the same subscription this month. Could you look into it?'],
+                    ['Invoice total looks wrong', 'Hi, the amount on my July invoice does not match the plan I am on.'],
+                    ['Cannot download an invoice', 'Hello, the download button on the invoices page does nothing for me.'],
+                ],
+                'technical' => [
+                    ['Export keeps failing', 'Hi, every CSV export I start fails after a few seconds with no error message.'],
+                    ['Login loops back to the form', 'Hello, signing in returns me to the login screen without any error.'],
+                    ['Attachments will not upload', 'Hi, files over a few megabytes never finish uploading.'],
+                ],
+                'account' => [
+                    ['Cannot enable two-factor', 'Hello, the two-factor setup screen never shows me the recovery codes.'],
+                    ['Change the billing address', 'Hi, we have moved offices and need the address updated before the next invoice.'],
+                    ['Add a colleague to the account', 'Hello, how do I give a second person access without sharing my password?'],
+                ],
+                'other' => [
+                    ['Where is my parcel?', 'Hi, the tracking page has not moved for four days. Can you check on it?'],
+                    ['Delivery date question', 'Hello, is it possible to bring the delivery forward by a few days?'],
+                    ['Pricing for a larger team', 'Hi, we are looking at around two hundred seats. Who should I talk to?'],
+                ],
             ],
         ];
 
-        [$subject, $body] = $threads[$language][$category] ?? $threads['en']['other'];
+        $variants = $threads[$language][$category] ?? $threads['en']['other'];
+        [$subject, $body] = $variants[$i % count($variants)];
 
         // Numbered so a hundred and twenty rows stay tellable apart on screen.
         return [sprintf('%s (#%03d)', $subject, $i + 1), $body];
@@ -387,8 +561,8 @@ final class DemoSeeder extends Seeder
     private function requesterName(int $i, string $language): string
     {
         $names = $language === 'fr'
-            ? ['Camille Roux', 'Yanis Bernard', 'Léa Marchand', 'Hugo Petit', 'Inès Faure']
-            : ['Priya Shah', 'Tom Baker', 'Grace Okafor', 'Liam Doyle', 'Mia Hansen'];
+            ? ['Camille Roux', 'Yanis Bernard', 'Léa Marchand', 'Hugo Petit', 'Inès Faure', 'Sofia Mercier', 'Théo Girard', 'Amina Benali']
+            : ['Priya Shah', 'Tom Baker', 'Grace Okafor', 'Liam Doyle', 'Mia Hansen', 'Noah Whitfield', 'Aisha Rahman', 'Ellie Novak'];
 
         return $names[$i % count($names)];
     }

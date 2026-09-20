@@ -194,5 +194,7 @@ one is visibly overdue.
 | `php artisan tickets:purge` | Daily by the scheduler | Retention (NFR-4). `--dry-run` to preview, `--days` to override. Reports how many unclosed tickets it took. |
 | `php artisan gdpr:anonymize {email}` | Within 30 days of an erasure request | Keeps the statistics, removes the person. Log the execution in §14. |
 | `php artisan demo:reset` | Nightly when `TRIAGEDESK_DEMO_MODE=true` | Truncates and reseeds (§12). Refuses without the flag. |
+| `node ops/a11y.mjs <url>` | Before a release (NFR-6, TEST_PLAN §5) | Lighthouse accessibility on the five key screens; exits non-zero below the threshold (`A11Y_MIN`, default 90). Needs `npm i --no-save playwright lighthouse` — install both in one command, or npm prunes whichever is missing from package.json. |
+| `node ops/screenshots.mjs <url>` | When the README images go stale | Same install note. `SHOT_EMAIL`/`SHOT_PASSWORD` for the agent view; otherwise the read-only guest. |
 | `ops/backup.sh` | Nightly cron | §6. |
 | `ops/restore.sh <db> [storage]` | Quarterly drill, and real restores | Requires `I_UNDERSTAND_THIS_OVERWRITES=yes`; ends by running preflight. |

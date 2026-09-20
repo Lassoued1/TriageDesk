@@ -143,6 +143,7 @@ final class ArticleEditor extends Component
 
     public function render(): View
     {
-        return view('livewire.knowledge.article-editor');
+        return view('livewire.knowledge.article-editor')
+            ->title($this->articleId === null ? __('articles.new') : $this->title);
     }
 }

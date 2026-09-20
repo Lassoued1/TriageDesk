@@ -10,6 +10,9 @@ return [
 
     // Écran de connexion S1 (FR-6.1 / FR-6.3).
     'login' => [
+        // Forme courte pour l'onglet du navigateur, où le gabarit ajoute le nom
+        // du produit ; le titre ci-dessous est celui affiché sur la page.
+        'title' => 'Connexion',
         'heading' => 'Connexion à TriageDesk',
         'subheading' => 'Support assisté par IA — un humain valide chaque réponse.',
         'email' => 'E-mail',

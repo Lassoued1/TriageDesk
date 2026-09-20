@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 return [
     // Page d'accueil de la démo S10 (FR-6.4).
-    'title' => 'TriageDesk — démonstration',
+    // Le gabarit ajoute le nom du produit : ne pas le répéter ici.
+    'title' => 'Démonstration',
     'heading' => 'TriageDesk',
     'subheading' => 'Un service de support assisté par IA où un humain valide chaque réponse envoyée à un client.',
     'explore' => 'Explorer la démonstration',

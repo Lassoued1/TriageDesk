@@ -20,9 +20,7 @@
                 overdue: @js(__('workspace.sla.overdue')),
                 due: @js(__('workspace.sla.due_in')),
             })"
-            x-bind:class="overdue
-                ? 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-200'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'"
+            x-bind:class="overdue ? 'bg-danger-bg text-danger' : 'bg-raised text-ink-soft'"
             {{ $attributes->merge(['class' => 'inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium']) }}
             x-text="label"
             title="{{ $ticket->sla_due_at?->toDayDateTimeString() }}"
@@ -35,8 +33,8 @@
         <span
             {{ $attributes->merge(['class' => 'inline-flex items-center rounded px-1.5 py-0.5 text-xs font-medium '.
                 ($state->isBreach()
-                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200'
-                    : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200')]) }}
+                    ? 'bg-warn-bg text-warn'
+                    : 'bg-ok-bg text-ok')]) }}
             title="{{ $ticket->first_response_at?->toDayDateTimeString() }}"
         >
             {{ $state->isBreach() ? __('workspace.sla.answered_late') : __('workspace.sla.answered_in_time') }}

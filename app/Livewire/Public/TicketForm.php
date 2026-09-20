@@ -104,6 +104,6 @@ final class TicketForm extends Component
 
     public function render(): View
     {
-        return view('livewire.public.ticket-form');
+        return view('livewire.public.ticket-form')->title(__('contact.heading'));
     }
 }

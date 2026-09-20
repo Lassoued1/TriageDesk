@@ -2,9 +2,9 @@
 
 TriageDesk is an AI-assisted customer-support helpdesk: PHP 8.3, Laravel 12, Livewire 3, PostgreSQL 16, Redis/Horizon, Claude API via the official `anthropic-ai/sdk`. It is a portfolio project — code quality is part of the product.
 
-**Current phase:** Sprint 3 (grounded drafts + HITL) **done** — help-centre articles with a weighted tsvector (S6), top-4 FTS retrieval logged as citations, streaming through the same gateway seam, SSE draft endpoint with the live editor and citations panel (S4), language rule and ungrounded banner, HITL send flow with similarity capture, canned responses. Exit gate closed (checklist S3 executed 2026-08-09). **Next: Sprint 4 — SLA, dashboards, demo polish.** See `docs/SPRINTS.md`.
+**Current phase:** Sprint 4 (analytics, i18n, demo mode, launch) **code-complete** — SLA policies and live countdowns (4.1), the three S7 dashboards (4.2), filtered ticket and metrics CSV export (4.3), the locale actually applied plus an EN/FR key-parity test (4.4), demo mode with the §7.2 dataset and `demo:reset` (4.5), retention purge and erasure-on-request (4.6), preflight, spend alarm, `ai:ping` and the backup/restore/smoke scripts (4.7), README (4.8). **Open:** the manual S4 checklist and the go-live checklist (DEPLOYMENT §8.1) are the user's to execute, then `v1.0.0` is tagged. See `docs/SPRINTS.md`.
 
-Two limits recorded in S3, both deliberate: full-text retrieval only bridges languages on shared vocabulary (a wholly French ticket retrieves nothing from an English corpus — the reply stays French but ungrounded; pgvector is the documented fix, §12), and prompt caching is inert below the provider's ~1k-token minimum prefix, so the cache-hit metric (FR-5.3) legitimately reads 0 %.
+Two limits recorded in S3, both deliberate and now stated on screen and in the README: full-text retrieval only bridges languages on shared vocabulary (a wholly French ticket retrieves nothing from an English corpus — the reply stays French but ungrounded; pgvector is the documented fix, §12), and prompt caching is inert below the provider's ~1k-token minimum prefix, so the cache-hit metric (FR-5.3) legitimately reads 0 %.
 
 ## Read first, in this order
 

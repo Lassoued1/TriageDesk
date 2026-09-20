@@ -56,6 +56,7 @@ final class TicketList extends Component
                 ->get(),
             'priorities' => TicketPriority::cases(),
             'languages' => ['en', 'fr'],
-        ]);
+        ])
+            ->title(__('workspace.list.title'));
     }
 }

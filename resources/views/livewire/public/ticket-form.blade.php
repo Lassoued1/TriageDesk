@@ -1,16 +1,16 @@
 <div class="w-full max-w-lg">
     <div class="mb-8 text-center">
         <h1 class="text-2xl font-semibold tracking-tight">{{ __('contact.heading') }}</h1>
-        <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ __('contact.subheading') }}</p>
+        <p class="mt-1 text-sm text-ink-soft">{{ __('contact.subheading') }}</p>
     </div>
 
     @if ($submitted)
-        <div class="rounded-xl border border-green-200 bg-green-50 p-6 text-center dark:border-green-900 dark:bg-green-950">
-            <h2 class="text-lg font-semibold text-green-800 dark:text-green-300">{{ __('contact.success.heading') }}</h2>
-            <p class="mt-1 text-sm text-green-700 dark:text-green-400">{{ __('contact.success.body') }}</p>
+        <div class="rounded-xl border border-ok-line bg-ok-bg p-6 text-center">
+            <h2 class="text-lg font-semibold text-ok">{{ __('contact.success.heading') }}</h2>
+            <p class="mt-1 text-sm text-ok">{{ __('contact.success.body') }}</p>
         </div>
     @else
-        <form wire:submit="submit" class="space-y-5 rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+        <form wire:submit="submit" class="space-y-5 rounded-xl border border-line bg-card p-6 shadow-sm">
             <div>
                 <label for="name" class="block text-sm font-medium">{{ __('contact.name') }}</label>
                 <input
@@ -19,10 +19,10 @@
                     type="text"
                     autocomplete="name"
                     required
-                    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-950"
+                    class="mt-1 block w-full rounded-md border border-control px-3 py-2 shadow-sm focus:border-accent focus:ring-accent bg-field"
                 >
                 @error('name')
-                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-danger">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -34,10 +34,10 @@
                     type="email"
                     autocomplete="email"
                     required
-                    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-950"
+                    class="mt-1 block w-full rounded-md border border-control px-3 py-2 shadow-sm focus:border-accent focus:ring-accent bg-field"
                 >
                 @error('email')
-                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-danger">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -48,10 +48,10 @@
                     id="subject"
                     type="text"
                     required
-                    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-950"
+                    class="mt-1 block w-full rounded-md border border-control px-3 py-2 shadow-sm focus:border-accent focus:ring-accent bg-field"
                 >
                 @error('subject')
-                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-danger">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -62,10 +62,10 @@
                     id="message"
                     rows="5"
                     required
-                    class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-950"
+                    class="mt-1 block w-full rounded-md border border-control px-3 py-2 shadow-sm focus:border-accent focus:ring-accent bg-field"
                 ></textarea>
                 @error('message')
-                    <p class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</p>
+                    <p class="mt-1 text-sm text-danger">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -80,7 +80,7 @@
 
             <button
                 type="submit"
-                class="w-full rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:focus:ring-offset-gray-900"
+                class="w-full rounded-md bg-accent px-4 py-2 font-medium text-accent-on hover:bg-accent-hover focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2 focus:ring-offset-page"
             >
                 <span wire:loading.remove wire:target="submit">{{ __('contact.submit') }}</span>
                 <span wire:loading wire:target="submit">…</span>
@@ -88,8 +88,8 @@
 
             {{-- On the form itself, not somewhere to be hunted for afterwards:
                  this is the moment the person decides to hand data over. --}}
-            <p class="text-center text-xs text-gray-500 dark:text-gray-400">
-                <a href="{{ route('privacy') }}" class="underline hover:text-gray-800 dark:hover:text-gray-200">
+            <p class="text-center text-xs text-ink-soft">
+                <a href="{{ route('privacy') }}" class="underline hover:text-ink">
                     {{ __('contact.privacy') }}
                 </a>
             </p>

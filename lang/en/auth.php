@@ -10,6 +10,9 @@ return [
 
     // S1 login screen (FR-6.1 / FR-6.3).
     'login' => [
+        // Short form for the browser tab, where the product name is appended
+        // by the layout; the heading below is the one on the page itself.
+        'title' => 'Sign in',
         'heading' => 'Sign in to TriageDesk',
         'subheading' => 'AI-assisted support — a human approves every reply.',
         'email' => 'Email',

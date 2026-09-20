@@ -35,6 +35,9 @@ return [
         'status' => 'Status',
         'priority' => 'Priority',
         'category' => 'Category',
+        // Used by the manual triage queue's per-field confidence grid, which
+        // builds its labels as workspace.columns.<field>.
+        'sentiment' => 'Sentiment',
         'sla' => 'SLA',
         'assignee' => 'Assignee',
         'language' => 'Language',

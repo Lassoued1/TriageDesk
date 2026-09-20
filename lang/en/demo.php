@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 return [
     // S10 demo landing (FR-6.4).
-    'title' => 'TriageDesk — live demo',
+    // The layout appends the product name, so this must not repeat it.
+    'title' => 'Live demo',
     'heading' => 'TriageDesk',
     'subheading' => 'An AI-assisted support desk where a human approves every reply that reaches a customer.',
     'explore' => 'Explore the demo',

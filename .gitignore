@@ -19,6 +19,9 @@
 /storage/*.key
 /storage/pail
 /vendor
+# Claude Code — local per-machine settings (permissions, etc.).
+# The shared agent definitions under .claude/agents/ stay tracked on purpose.
+.claude/settings.local.json
 Homestead.json
 Homestead.yaml
 Thumbs.db

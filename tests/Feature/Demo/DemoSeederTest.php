@@ -60,9 +60,16 @@ it('gives every dashboard something to report (FR-5.1–5.3)', function () {
     $since = MetricWindow::since(30);
     $series = app(OpsMetrics::class)->volumeByDay($since);
 
+    $counts = array_column($series, 'count');
+
     expect($series)->toHaveCount(30)
         // A dataset bunched onto one day makes every chart in S7 useless.
         ->and(array_filter($series, static fn (array $day): bool => $day['count'] === 0))->toBeEmpty()
+        // …and a dead-flat one makes it look like a simulation. Deterministic
+        // is not the same as uniform: weekends are quiet and one day carries an
+        // incident, reproducibly.
+        ->and(max($counts))->toBeGreaterThan(min($counts) + 2)
+        ->and(count(array_unique($counts)))->toBeGreaterThan(2)
         ->and(app(OpsMetrics::class)->medianFirstResponseMinutes($since))->not->toBeNull()
         // Some tickets miss their target: a flat 100 % would say nothing.
         ->and(app(OpsMetrics::class)->slaCompliance($since))->toBeLessThan(100.0)

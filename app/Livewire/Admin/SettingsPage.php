@@ -164,6 +164,7 @@ final class SettingsPage extends Component
             'categories' => Category::query()->orderBy('name')->get(),
             'models' => $settings->availableModels(),
             'priorities' => TicketPriority::cases(),
-        ]);
+        ])
+            ->title(__('settings.title'));
     }
 }

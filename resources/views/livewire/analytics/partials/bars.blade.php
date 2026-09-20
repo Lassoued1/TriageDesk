@@ -11,10 +11,10 @@
 <ul class="space-y-1">
     @forelse ($rows as $row)
         <li class="flex items-center gap-2 text-xs">
-            <span class="w-24 shrink-0 truncate text-gray-500 dark:text-gray-400">{{ $row[$labelKey] }}</span>
-            <span class="h-3 flex-1 overflow-hidden rounded bg-gray-100 dark:bg-gray-800">
+            <span class="w-24 shrink-0 truncate text-ink-soft">{{ $row[$labelKey] }}</span>
+            <span class="h-3 flex-1 overflow-hidden rounded bg-raised">
                 <span
-                    class="block h-full rounded bg-indigo-500"
+                    class="block h-full rounded bg-accent"
                     style="width: {{ $row[$valueKey] > 0 ? max(2, round($row[$valueKey] / $max * 100)) : 0 }}%"
                 ></span>
             </span>
@@ -23,6 +23,6 @@
             </span>
         </li>
     @empty
-        <li class="py-4 text-center text-xs text-gray-400 dark:text-gray-600">{{ __('dashboard.no_data') }}</li>
+        <li class="py-4 text-center text-xs text-ink-soft">{{ __('dashboard.no_data') }}</li>
     @endforelse
 </ul>

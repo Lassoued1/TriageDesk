@@ -85,6 +85,7 @@ final class ArticleIndex extends Component
         return view('livewire.knowledge.article-index', [
             'articles' => $query->get(),
             'publishedCount' => Article::query()->published()->count(),
-        ]);
+        ])
+            ->title(__('articles.title'));
     }
 }

@@ -5,7 +5,183 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
-@theme {
+/*
+ * Design tokens — "paper and navy".
+ *
+ * Every value here was measured, not chosen by eye: each text token clears
+ * WCAG AA (4.5:1) against the worst surface it can land on, and each token that
+ * identifies a control clears 1.4.11 (3:1). Two are deliberately below that:
+ * --line and --track are decorative boundaries, which 1.4.11 does not cover.
+ *
+ * The point of the layer is that a contrast fix is one edit here rather than a
+ * hunt through eighteen templates — which is exactly what it was before.
+ */
+:root {
+    --tk-page: #f6f5f1;
+    --tk-card: #ffffff;
+    --tk-raised: #fbfaf7;
+    --tk-field: #ffffff;
+
+    --tk-ink: #1b2333;
+    --tk-ink-soft: #5a5e69;
+
+    --tk-line: #e3dfd6;
+    --tk-control: #868b95;
+
+    --tk-accent: #1e3a5f;
+    --tk-accent-hover: #16304f;
+    --tk-accent-on: #ffffff;
+    --tk-accent-soft: #e7edf5;
+
+    --tk-ok: #14532d;
+    --tk-ok-bg: #e3efe6;
+    --tk-ok-line: #bbd8c4;
+
+    --tk-warn: #75470a;
+    --tk-warn-bg: #f6ead2;
+    --tk-warn-line: #e4cf9f;
+
+    --tk-danger: #8a1f1a;
+    --tk-danger-bg: #f7e1dd;
+    --tk-danger-line: #e8beb6;
+
+    --tk-bar: #1e3a5f;
+    --tk-bar-2: #7498bf;
+    --tk-track: #ece9e2;
+}
+
+/* The dark theme is designed, not derived: the paper idea survives it as a warm
+   off-white ink rather than a neutral grey. */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --tk-page: #0f141c;
+        --tk-card: #161e2a;
+        --tk-raised: #1d2735;
+        --tk-field: #111823;
+
+        --tk-ink: #e9e6df;
+        --tk-ink-soft: #a0a7b4;
+
+        --tk-line: #26313f;
+        --tk-control: #5c6e88;
+
+        --tk-accent: #86a9d6;
+        --tk-accent-hover: #9cbbe2;
+        --tk-accent-on: #0b1522;
+        --tk-accent-soft: #1a2739;
+
+        --tk-ok: #74d5a4;
+        --tk-ok-bg: #122c22;
+        --tk-ok-line: #1e4735;
+
+        --tk-warn: #e3b368;
+        --tk-warn-bg: #33270f;
+        --tk-warn-line: #55401a;
+
+        --tk-danger: #ef9a93;
+        --tk-danger-bg: #35191a;
+        --tk-danger-line: #55282a;
+
+        --tk-bar: #86a9d6;
+        --tk-bar-2: #466b98;
+        --tk-track: #222c3a;
+    }
+}
+
+/* An explicit choice wins over the operating system's, in both directions —
+   what a theme toggle will switch (nothing sets it yet). */
+:root[data-theme='light'] {
+    --tk-page: #f6f5f1;
+    --tk-card: #ffffff;
+    --tk-raised: #fbfaf7;
+    --tk-field: #ffffff;
+    --tk-ink: #1b2333;
+    --tk-ink-soft: #5a5e69;
+    --tk-line: #e3dfd6;
+    --tk-control: #868b95;
+    --tk-accent: #1e3a5f;
+    --tk-accent-hover: #16304f;
+    --tk-accent-on: #ffffff;
+    --tk-accent-soft: #e7edf5;
+    --tk-ok: #14532d;
+    --tk-ok-bg: #e3efe6;
+    --tk-ok-line: #bbd8c4;
+    --tk-warn: #75470a;
+    --tk-warn-bg: #f6ead2;
+    --tk-warn-line: #e4cf9f;
+    --tk-danger: #8a1f1a;
+    --tk-danger-bg: #f7e1dd;
+    --tk-danger-line: #e8beb6;
+    --tk-bar: #1e3a5f;
+    --tk-bar-2: #7498bf;
+    --tk-track: #ece9e2;
+}
+
+:root[data-theme='dark'] {
+    --tk-page: #0f141c;
+    --tk-card: #161e2a;
+    --tk-raised: #1d2735;
+    --tk-field: #111823;
+    --tk-ink: #e9e6df;
+    --tk-ink-soft: #a0a7b4;
+    --tk-line: #26313f;
+    --tk-control: #5c6e88;
+    --tk-accent: #86a9d6;
+    --tk-accent-hover: #9cbbe2;
+    --tk-accent-on: #0b1522;
+    --tk-accent-soft: #1a2739;
+    --tk-ok: #74d5a4;
+    --tk-ok-bg: #122c22;
+    --tk-ok-line: #1e4735;
+    --tk-warn: #e3b368;
+    --tk-warn-bg: #33270f;
+    --tk-warn-line: #55401a;
+    --tk-danger: #ef9a93;
+    --tk-danger-bg: #35191a;
+    --tk-danger-line: #55282a;
+    --tk-bar: #86a9d6;
+    --tk-bar-2: #466b98;
+    --tk-track: #222c3a;
+}
+
+/*
+ * `inline` is what makes the theme switchable: Tailwind emits the utility as a
+ * var() reference instead of resolving the value at build time, so one set of
+ * classes serves both themes and every `dark:` colour variant disappears.
+ */
+@theme inline {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-page: var(--tk-page);
+    --color-card: var(--tk-card);
+    --color-raised: var(--tk-raised);
+    --color-field: var(--tk-field);
+
+    --color-ink: var(--tk-ink);
+    --color-ink-soft: var(--tk-ink-soft);
+
+    --color-line: var(--tk-line);
+    --color-control: var(--tk-control);
+
+    --color-accent: var(--tk-accent);
+    --color-accent-hover: var(--tk-accent-hover);
+    --color-accent-on: var(--tk-accent-on);
+    --color-accent-soft: var(--tk-accent-soft);
+
+    --color-ok: var(--tk-ok);
+    --color-ok-bg: var(--tk-ok-bg);
+    --color-ok-line: var(--tk-ok-line);
+
+    --color-warn: var(--tk-warn);
+    --color-warn-bg: var(--tk-warn-bg);
+    --color-warn-line: var(--tk-warn-line);
+
+    --color-danger: var(--tk-danger);
+    --color-danger-bg: var(--tk-danger-bg);
+    --color-danger-line: var(--tk-danger-line);
+
+    --color-bar: var(--tk-bar);
+    --color-bar-2: var(--tk-bar-2);
+    --color-track: var(--tk-track);
 }

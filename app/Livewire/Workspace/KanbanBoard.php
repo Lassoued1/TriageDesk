@@ -56,6 +56,7 @@ final class KanbanBoard extends Component
         return view('livewire.workspace.kanban-board', [
             'statuses' => TicketStatus::cases(),
             'columns' => $columns,
-        ]);
+        ])
+            ->title(__('workspace.board.title'));
     }
 }

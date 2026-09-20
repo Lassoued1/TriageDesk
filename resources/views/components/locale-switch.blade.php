@@ -7,7 +7,7 @@
             <span
                 @class([
                     'rounded px-2 py-1 text-xs font-medium',
-                    'bg-gray-200 text-gray-900 dark:bg-gray-800 dark:text-gray-100',
+                    'bg-track text-ink bg-raised',
                 ])
                 aria-current="true"
             >{{ __('auth.locale.'.$locale->value) }}</span>
@@ -16,7 +16,7 @@
                 @csrf
                 <button
                     type="submit"
-                    class="rounded px-2 py-1 text-xs font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-gray-100"
+                    class="rounded px-2 py-1 text-xs font-medium text-ink-soft hover:bg-raised hover:text-ink"
                     lang="{{ $locale->value }}"
                 >{{ __('auth.locale.'.$locale->value) }}</button>
             </form>

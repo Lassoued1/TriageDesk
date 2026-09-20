@@ -35,6 +35,9 @@ return [
         'status' => 'Statut',
         'priority' => 'Priorité',
         'category' => 'Catégorie',
+        // Utilisée par la grille de confiance de la file de triage manuel, qui
+        // construit ses libellés en workspace.columns.<champ>.
+        'sentiment' => 'Sentiment',
         'sla' => 'SLA',
         'assignee' => 'Responsable',
         'language' => 'Langue',

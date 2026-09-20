@@ -115,7 +115,8 @@ final class ManualTriageQueue extends Component
             'categories' => Category::query()->where('active', true)->orderBy('name')->get(),
             'priorities' => TicketPriority::cases(),
             'threshold' => (float) config('ai.confidence_threshold'),
-        ]);
+        ])
+            ->title(__('workspace.triage_queue.title'));
     }
 
     private function actor(): User
