@@ -2,14 +2,12 @@
 
 **An AI-assisted customer-support helpdesk.** Every incoming ticket is read, classified, prioritised and pre-answered by Claude — while a human agent approves every outgoing message.
 
-<!-- Once the GitHub remote exists, add the CI badge:
-[![quality](https://github.com/OWNER/triagedesk/actions/workflows/quality.yml/badge.svg)](https://github.com/OWNER/triagedesk/actions/workflows/quality.yml)
--->
+[![quality](https://github.com/Lassoued1/TriageDesk/actions/workflows/quality.yml/badge.svg)](https://github.com/Lassoued1/TriageDesk/actions/workflows/quality.yml)
 ![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white)
 ![Laravel 12](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
 ![Livewire 3](https://img.shields.io/badge/Livewire-3-FB70A9)
 ![Larastan level 8](https://img.shields.io/badge/Larastan-level%208-blue)
-![Pest 3](https://img.shields.io/badge/Pest-405%20tests-8BC34A)
+![Pest 3](https://img.shields.io/badge/Pest-418%20tests-8BC34A)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
 Fully automated reply bots are risky and distrusted. TriageDesk takes the position companies actually deploy: **the AI does the reading and the drafting; the human does the judging and the sending.** It is a portfolio project — PHP × LLM engineering — and the engineering discipline (spec-first, test-traced, cost-audited) is part of the product.
@@ -18,7 +16,9 @@ Fully automated reply bots are risky and distrusted. TriageDesk takes the positi
 
 ## Status
 
-All four sprints delivered. Documentation-first: the full spec pack ([requirements](docs/SPECIFICATION.md), [test plan](docs/TEST_PLAN.md), [delivery plan](docs/SPRINTS.md), [ops guide](docs/DEPLOYMENT.md)) was written and frozen **before** feature code.
+All four sprints are **code-complete**; the release gate is **still open**. Three items on the S4 manual checklist are outstanding — the locale and guest-role walkthroughs (automated evidence only so far) and the NFR-1 stopwatch protocol, which needs a deployed instance. There is no `v1.0.0` tag and no public demo URL yet; [`docs/SPRINTS.md`](docs/SPRINTS.md) §8 tracks what is left.
+
+Documentation-first: the full spec pack ([requirements](docs/SPECIFICATION.md), [test plan](docs/TEST_PLAN.md), [delivery plan](docs/SPRINTS.md), [ops guide](docs/DEPLOYMENT.md)) was written and frozen **before** feature code.
 
 - [x] **Sprint 0 — Walking skeleton**: Laravel 12 scaffold, CI quality pipeline (Pint → Larastan 8 → Pest → gitleaks), Docker dev & prod topology, architecture tests live
 - [x] **Sprint 1 — Ticketing core**: intake via email webhook / public form / REST API, threading, kanban workspace, roles — a complete helpdesk **with zero AI**
@@ -26,7 +26,7 @@ All four sprints delivered. Documentation-first: the full spec pack ([requiremen
 - [x] **Sprint 3 — Grounded drafts + HITL**: article base, retrieval, streamed cited drafts, the approve-and-send loop
 - [x] **Sprint 4 — Analytics & launch**: dashboards (incl. AI acceptance rate & cost), CSV export, EN/FR i18n, public read-only demo, GDPR commands, launch tooling
 
-**405 tests, 1291 assertions.** Larastan level 8 with no baseline. Every MUST requirement maps to a named test.
+**418 tests, 1306 assertions.** Larastan level 8 with no baseline. Every MUST requirement maps to a named test.
 
 ---
 

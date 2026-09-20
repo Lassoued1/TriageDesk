@@ -36,7 +36,7 @@ Two limits recorded in S3, both deliberate and now stated on screen and in the R
 |---|---|
 | Dev stack | `docker compose up -d` (postgres, redis, mailpit) |
 | App | `php artisan serve` + `npm run dev` |
-| Queues | `php artisan horizon` |
+| Queues | `php artisan queue:listen` — `composer dev` already runs it. **Not** `horizon`: `laravel/horizon` is not a dependency (and needs `pcntl`, absent on Windows). |
 | Tests | `vendor/bin/pest` (use `--filter` while iterating) |
 | Static | `vendor/bin/pint --test` · `vendor/bin/phpstan analyse` |
 | Golden set | `php artisan ai:golden-run` (CI only — costs tokens) |
