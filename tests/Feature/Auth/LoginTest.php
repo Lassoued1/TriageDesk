@@ -10,8 +10,6 @@ use Livewire\Livewire;
 
 uses(RefreshDatabase::class);
 
-beforeEach(fn () => $this->withoutVite());
-
 it('renders the login screen for guests (FR-6.1)', function () {
     $this->get('/login')
         ->assertOk()
