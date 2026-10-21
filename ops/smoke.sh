@@ -18,7 +18,7 @@ failures=0
 check() {
     local label="$1" path="$2" expected="$3"
     local status
-    status="$(curl -sS -o /dev/null -w '%{http_code}' --max-time 15 "${base}${path}" || echo 000)"
+    status="$(curl -sS --retry 5 --retry-connrefused --retry-delay 1 -o /dev/null -w '%{http_code}' --max-time 15 "${base}${path}" || echo 000)"
 
     if [[ "${status}" == "${expected}" ]]; then
         printf '  ok   %-28s %s -> %s\n' "${label}" "${path}" "${status}"
@@ -44,6 +44,16 @@ check "dashboards are closed"  /dashboard 302
 # A route that does not exist should 404, not 500. If this one fails the error
 # handler itself is broken, and every other result above is suspect.
 check "error handling"         /no-such-page 404
+
+# A rendered login page is insufficient if Caddy has a different asset build.
+mapfile -t assets < <(curl -fsS --max-time 15 "${base}/login" | grep -oE '/build/assets/[^"<> ]+' | sort -u)
+if (( ${#assets[@]} == 0 )); then
+    echo '  FAIL login page has no production asset URLs' >&2
+    failures=$((failures + 1))
+fi
+for asset in "${assets[@]}"; do
+    check 'production asset' "$asset" 200
+done
 
 if (( failures > 0 )); then
     echo "[smoke] ${failures} check(s) failed — do not announce this deploy." >&2

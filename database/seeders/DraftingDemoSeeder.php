@@ -16,6 +16,7 @@ use App\Models\Message;
 use App\Models\SlaPolicy;
 use App\Models\Ticket;
 use App\Models\User;
+use App\Support\DemoCredentials;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Config;
@@ -37,19 +38,15 @@ use RuntimeException;
  */
 final class DraftingDemoSeeder extends Seeder
 {
-    private const PASSWORD = 'password';
-
     public function run(): void
     {
-        // These accounts have a published password, so they must never exist on
-        // a deployment holding real conversations. The public demo *is* a
-        // production deployment, though, and published credentials are the
-        // point of it — so the gate is the demo flag, not the environment
-        // (FR-6.4, §7.1).
+        // Synthetic accounts only. Production staff use a private secret;
+        // only the read-only guest retains published credentials (FR-6.4).
         if (App::environment('production') && ! Config::boolean('triagedesk.demo_mode')) {
             throw new RuntimeException('DraftingDemoSeeder needs TRIAGEDESK_DEMO_MODE to run in production.');
         }
 
+        DemoCredentials::validate();
         $this->users();
         $this->categories();
         $this->slaPolicies();
@@ -64,7 +61,7 @@ final class DraftingDemoSeeder extends Seeder
             ['email' => 'admin@triagedesk.test'],
             [
                 'name' => 'Ada Admin',
-                'password' => Hash::make(self::PASSWORD),
+                'password' => Hash::make(DemoCredentials::password(UserRole::Admin)),
                 'role' => UserRole::Admin,
                 'locale' => Locale::English,
             ],
@@ -74,7 +71,7 @@ final class DraftingDemoSeeder extends Seeder
             ['email' => 'guest@triagedesk.test'],
             [
                 'name' => 'Gaby Guest',
-                'password' => Hash::make(self::PASSWORD),
+                'password' => Hash::make(DemoCredentials::password(UserRole::Guest)),
                 'role' => UserRole::Guest,
                 'locale' => Locale::English,
             ],
@@ -84,7 +81,7 @@ final class DraftingDemoSeeder extends Seeder
             ['email' => 'agent@triagedesk.test'],
             [
                 'name' => 'Alex Agent',
-                'password' => Hash::make(self::PASSWORD),
+                'password' => Hash::make(DemoCredentials::password(UserRole::Agent)),
                 'role' => UserRole::Agent,
                 'locale' => Locale::French,
             ],

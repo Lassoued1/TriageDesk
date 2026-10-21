@@ -1,6 +1,6 @@
 # TriageDesk — Instructions for AI coding agents
 
-TriageDesk is an AI-assisted customer-support helpdesk: PHP 8.3, Laravel 12, Livewire 3, PostgreSQL 16, Redis/Horizon, Claude API via the official `anthropic-ai/sdk`. It is a portfolio project — code quality is part of the product.
+TriageDesk is an AI-assisted customer-support helpdesk: PHP 8.3, Laravel 12, Livewire 3, PostgreSQL 16, Redis queues, Claude API via the official `anthropic-ai/sdk`. It is a portfolio project — code quality is part of the product.
 
 **Current phase:** Sprint 4 (analytics, i18n, demo mode, launch) **code-complete** — SLA policies and live countdowns (4.1), the three S7 dashboards (4.2), filtered ticket and metrics CSV export (4.3), the locale actually applied plus an EN/FR key-parity test (4.4), demo mode with the §7.2 dataset and `demo:reset` (4.5), retention purge and erasure-on-request (4.6), preflight, spend alarm, `ai:ping` and the backup/restore/smoke scripts (4.7), README (4.8). **Open:** the manual S4 checklist and the go-live checklist (DEPLOYMENT §8.1) are the user's to execute, then `v1.0.0` is tagged. See `docs/SPRINTS.md`.
 

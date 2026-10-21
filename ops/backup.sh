@@ -4,18 +4,17 @@
 # with age, kept 7 daily / 4 weekly locally, mirrored offsite with rclone.
 #
 # Installed as a root cron entry on the VPS:
-#   0 2 * * *  /srv/triagedesk/ops/backup.sh >> /var/log/triagedesk-backup.log 2>&1
+#   0 2 * * *  /usr/bin/bash /srv/triagedesk/ops/backup.sh >> /var/log/triagedesk-backup.log 2>&1
 #
 # Every failure aborts the run: a backup script that soldiers on past an error
 # produces an archive nobody can restore from, and the only way to find out is
 # the day you need it.
 set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/production-compose.sh"
 
 : "${BACKUP_DIR:=/srv/backups}"
 : "${AGE_RECIPIENTS_FILE:=/srv/triagedesk/ops/age-recipients.txt}"
 : "${RCLONE_REMOTE:=}"                 # e.g. hetzner:triagedesk — empty disables the offsite copy
-: "${STORAGE_DIR:=/srv/triagedesk/storage/app}"
-: "${COMPOSE_PROJECT_DIR:=/srv/triagedesk}"
 : "${DISK_WARN_PERCENT:=80}"
 : "${ALERT_EMAIL:=}"
 
@@ -31,22 +30,29 @@ alert() {
     fi
 }
 
-trap 'alert "Backup FAILED at line ${LINENO}. No archive was written for ${stamp}." failure' ERR
+trap 'alert "Backup FAILED at line ${LINENO}; discard incomplete archives for ${stamp}." failure' ERR
+
+# One consistent point across the database and attachment tree. The public
+# demo is briefly unavailable; the EXIT trap reopens it even if backup fails.
+compose stop caddy worker scheduler app
+trap 'compose start app worker scheduler caddy' EXIT
 
 # --- database ---------------------------------------------------------------
 # -Fc (custom format) so a restore can be selective and parallel; plain SQL
 # would force an all-or-nothing replay.
-docker compose --project-directory "${COMPOSE_PROJECT_DIR}" exec -T postgres \
-    pg_dump -Fc -U "${DB_USERNAME:-triagedesk}" "${DB_DATABASE:-triagedesk}" \
+compose exec -T postgres sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' \
     | age --recipients-file "${AGE_RECIPIENTS_FILE}" \
     > "${target}/db-${stamp}.dump.age"
 
 # --- attachments ------------------------------------------------------------
 # The dump holds the metadata; the files themselves live on disk (FR-1.6), so a
 # database-only backup restores a ticket whose attachments 404.
-tar -C "${STORAGE_DIR}" -cf - . \
+compose run --rm --no-deps -T app tar -C /var/www/html/storage/app -cf - . \
     | age --recipients-file "${AGE_RECIPIENTS_FILE}" \
     > "${target}/storage-${stamp}.tar.age"
+
+compose start app worker scheduler caddy
+trap - EXIT
 
 # --- rotation ---------------------------------------------------------------
 if [[ "${day_of_week}" == "7" ]]; then
@@ -55,10 +61,16 @@ if [[ "${day_of_week}" == "7" ]]; then
 fi
 
 # Newest first, delete past the keep count. Two files per run, hence 14 and 8.
-ls -1t "${target}"/db-*.dump.age | tail -n +8 | xargs -r rm --
-ls -1t "${target}"/storage-*.tar.age | tail -n +8 | xargs -r rm --
-ls -1t "${BACKUP_DIR}/weekly"/db-*.dump.age | tail -n +5 | xargs -r rm --
-ls -1t "${BACKUP_DIR}/weekly"/storage-*.tar.age | tail -n +5 | xargs -r rm --
+rotate() {
+    local directory="$1" pattern="$2" keep="$3"
+    find "$directory" -maxdepth 1 -type f -name "$pattern" -printf '%f\n' \
+        | sort -r | tail -n +"$((keep + 1))" \
+        | while IFS= read -r archive; do rm -- "${directory}/${archive}"; done
+}
+rotate "${target}" 'db-*.dump.age' 7
+rotate "${target}" 'storage-*.tar.age' 7
+rotate "${BACKUP_DIR}/weekly" 'db-*.dump.age' 4
+rotate "${BACKUP_DIR}/weekly" 'storage-*.tar.age' 4
 
 # --- offsite ----------------------------------------------------------------
 # Local copies survive a bad deploy; only the offsite copy survives the host.

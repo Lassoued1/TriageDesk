@@ -82,7 +82,7 @@ flowchart LR
 
   subgraph App["Laravel 12 application"]
     IN[Intake layer<br/>parser + threading]
-    Q[(Redis queues<br/>Horizon)]
+    Q[(Redis queues<br/>queue:work)]
     TJ[TriageJob]
     RET[Article retrieval<br/>Postgres FTS]
     DR[Draft service<br/>SSE streaming]
@@ -201,6 +201,8 @@ The full local gate: `pint --test` → `phpstan` → `pest`.
 | `ops/backup.sh` · `ops/restore.sh` · `ops/smoke.sh` | Nightly backup, restore drill, post-deploy smoke |
 
 Details, runbooks and the ops journal: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+
+Production uses `compose.prod.yml` and `.env.production` (start from `.env.production.example`). App and web images are built from the same revision. Public demos require a private `TRIAGEDESK_DEMO_STAFF_PASSWORD` for admin/agent accounts; the documented `password` applies to local fixtures and the read-only guest. See the ops guide before seeding or releasing.
 
 ---
 

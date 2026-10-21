@@ -12,6 +12,7 @@ use App\Support\Ops\Preflight;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
 
 /*
 |--------------------------------------------------------------------------
@@ -66,6 +67,16 @@ it('fails when debug mode is on (§8.1)', function () {
 
     // Stack traces and environment values, served to whoever hits an error.
     expect(checks()['APP_DEBUG']->failed())->toBeTrue()
+        ->and(Artisan::call('triagedesk:preflight'))->toBe(1);
+});
+
+it('fails when a migration is pending even though others have run (§8.1)', function () {
+    healthyDeployment();
+    $migration = DB::table('migrations')->orderByDesc('id')->value('migration');
+    DB::table('migrations')->where('migration', $migration)->delete();
+
+    expect(checks()['Migrations']->failed())->toBeTrue()
+        ->and(checks()['Migrations']->detail)->toContain('1 pending')
         ->and(Artisan::call('triagedesk:preflight'))->toBe(1);
 });
 

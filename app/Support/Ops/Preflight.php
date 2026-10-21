@@ -9,8 +9,11 @@ use App\Models\Article;
 use App\Models\Category;
 use App\Models\SlaPolicy;
 use App\Models\User;
+use App\Support\DemoCredentials;
+use Illuminate\Database\Migrations\Migrator;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -92,14 +95,17 @@ final class Preflight
     private function migrations(): Check
     {
         try {
-            $pending = DB::table('migrations')->count();
+            $migrator = app(Migrator::class);
+            $ran = $migrator->getRepository()->getRan();
+            $files = $migrator->getMigrationFiles(database_path('migrations'));
+            $pending = array_diff(array_keys($files), $ran);
         } catch (Throwable $e) {
             return Check::fail('Migrations', 'Cannot read the migrations table: '.$e->getMessage());
         }
 
-        return $pending === 0
-            ? Check::fail('Migrations', 'None have run: the schema is empty.')
-            : Check::pass('Migrations', "{$pending} applied");
+        return $pending !== []
+            ? Check::fail('Migrations', count($pending).' pending: run migrate --force before serving.')
+            : Check::pass('Migrations', count($ran).' applied; none pending');
     }
 
     private function storage(): Check
@@ -189,6 +195,20 @@ final class Preflight
     {
         if (! Config::boolean('triagedesk.demo_mode')) {
             return Check::pass('Demo mode', 'off');
+        }
+
+        if (app()->environment('production')) {
+            try {
+                DemoCredentials::validate();
+            } catch (Throwable $e) {
+                return Check::fail('Demo mode', $e->getMessage());
+            }
+
+            foreach (User::query()->where('role', '!=', UserRole::Guest->value)->get() as $staff) {
+                if (Hash::check('password', $staff->password)) {
+                    return Check::fail('Demo mode', 'A staff account still uses the published demo password; rotate it before serving.');
+                }
+            }
         }
 
         return User::query()->where('role', UserRole::Guest)->exists()

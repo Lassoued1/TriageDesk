@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Project** | TriageDesk — AI-Assisted Customer-Support Helpdesk |
-| **Version** | 0.4 — see §13 Change log |
+| **Version** | 0.5 — see §13 Change log |
 | **Date** | 2026-07-18 |
 | **Owner** | Ibrahim Lassoued |
 | **Purpose** | Portfolio project — PHP × LLM engineering showcase |
@@ -237,7 +237,7 @@ Verification method for each NFR: TEST_PLAN.md §7.
 | NFR-2 | **Reliability**: all AI work on queues with exponential backoff (3 attempts); jobs idempotent (safe to retry); AI outage degrades to manual mode, never blocks intake (FR-1.5). |
 | NFR-3 | **Security**: role-based authorization on every route; CSRF protection; rate-limited public endpoints; inbound-webhook signature verification; secrets only via environment (never committed). |
 | NFR-4 | **GDPR**: configurable ticket retention with automated purge; anonymization routine for erasure requests; EU-region hosting for the demo. |
-| NFR-5 | **Observability**: structured JSON logs; per-call AI usage log (§4.1); `/up` health endpoint; queue monitoring via Horizon dashboard. |
+| NFR-5 | **Observability**: structured JSON logs; per-call AI usage log (§4.1); `/up` health endpoint; worker status and failed-job monitoring via Docker Compose and `queue:failed`. |
 | NFR-6 | **Accessibility**: keyboard-navigable workspace, visible focus states, WCAG AA contrast in both light and dark themes. |
 | NFR-7 | **Running cost**: live demo target < €10/month (caching + token caps + small VPS). |
 | NFR-8 | **Code quality**: Larastan level 8, Laravel Pint (PSR-12), Pest coverage of all MUST flows, CI green required to merge. |
@@ -258,7 +258,7 @@ flowchart LR
 
   subgraph App["Laravel 12 application"]
     IN[Intake layer<br/>parser + threading]
-    Q[(Redis queues<br/>Horizon)]
+    Q[(Redis queues<br/>queue:work)]
     TJ[TriageJob]
     DR[Draft service<br/>SSE streaming]
     UI[Agent workspace<br/>Livewire 3]
@@ -405,7 +405,7 @@ Enforced via Laravel policies; every route covered by an authorization test (TES
 | Framework | Laravel 12 |
 | UI | Livewire 3 + Tailwind CSS (light + dark) |
 | Database | PostgreSQL 16 (incl. full-text retrieval) |
-| Queues | Redis + Laravel Horizon |
+| Queues | Redis + Laravel queue workers |
 | AI | Claude API via official `anthropic-ai/sdk` — Opus 4.8 default, optional Haiku 4.5 routing |
 | Email in/out | Mailgun or Postmark (driver interface); SMTP fallback out |
 | Testing | Pest 3, Larastan (level 8), Laravel Pint |
@@ -505,8 +505,8 @@ Delivery runs as **Sprint 0 (setup) + four one-week sprints (S1–S4)** mapped t
 | 0.2 | 2026-07-18 | Full pack: user stories, product invariants, data dictionary, API contracts, screen inventory, permissions matrix, configuration matrix, demo/seed spec; verification and delivery detail moved to TEST_PLAN.md and SPRINTS.md; agent files added (CLAUDE.md, `.claude/agents/`). |
 | 0.3 | 2026-07-18 | Data-dictionary correction: `reply_drafts.sent_by` added as the named HITL-enforcement field (invariant #1 / TC-DRA-06 previously referenced an undefined column). AI cost design (§4.2/§4.6): per-MTok prices declared in USD, converted to euros via a fixed, documented `usd_eur_rate` in `config/ai.php` — pins the basis of `cost_eur`, the cost dashboard, and the daily alarm. Companion parent-document references bumped to v0.3. |
 | 0.4 | 2026-07-20 | Cross-document consistency pass. **Cost alarm (§7.1):** `TRIAGEDESK_DAILY_COST_ALARM_EUR` default lowered 5 → 1 so the NFR-7 safety alarm is operative against actual demo spend (≈ €0.03–0.10/day). **Golden-set cadence:** resolved the SPRINTS cut-list vs TEST_PLAN §6 / DEPLOYMENT §5 contradiction in favour of keeping the weekly cron (negligible cost, part of the AI-regression story); SPRINTS cut-list and `CLAUDE.md` corrected to match. **Prod topology (DEPLOYMENT §2):** added the `APP → Claude API` edge (streamed drafts are generated synchronously by the app container, not only by Horizon). **Estimate:** Sprint 0 corrected ~6 h → ~6.5 h (sum of its steps). Model IDs verified against the Anthropic reference: drafting/triage `claude-opus-4-8`, optional routing `claude-haiku-4-5` (bare alias — no date suffix); prices $5/$25 and $1/$5 per MTok confirmed. Companion parent-document references bumped to v0.4. |
+| 0.5 | 2026-10-20 | Production uses the existing Laravel queue worker instead of adding Horizon; operational queue monitoring uses Compose status/logs and `queue:failed`. App and web images share one asset build; attachments persist in a shared volume. Release automation and consistent database/attachment backups are described in DEPLOYMENT.md. Product invariants are unchanged. | | 0.5 | 2026-08-03 | **FR-1.5 wording correction:** "persisted with status `untriaged`" described a `status` value that does not exist — `TicketStatus` is `new`/`open`/`waiting`/`resolved`/`closed` (§6.4). Restated in terms of the field that does carry it: the ticket keeps status `new` and is flagged `needs_manual_triage`, which is what the manual queue (S5) lists. Triage state and workflow state stay separate axes, so a ticket can be worked on while still awaiting triage. TEST_PLAN TC-INT-07 and the S2 demo script corrected to match; no behaviour change (the implementation already worked this way). |
 
-| 0.5 | 2026-08-03 | **FR-1.5 wording correction:** "persisted with status `untriaged`" described a `status` value that does not exist — `TicketStatus` is `new`/`open`/`waiting`/`resolved`/`closed` (§6.4). Restated in terms of the field that does carry it: the ticket keeps status `new` and is flagged `needs_manual_triage`, which is what the manual queue (S5) lists. Triage state and workflow state stay separate axes, so a ticket can be worked on while still awaiting triage. TEST_PLAN TC-INT-07 and the S2 demo script corrected to match; no behaviour change (the implementation already worked this way). |
 
 | 0.6 | 2026-08-03 | **Golden-set format (TEST_PLAN §6):** the documented key list had no way to mark the three deliberately ambiguous items, yet the same section requires checking that those items return a minimum confidence below the threshold — the calibration check was unrunnable as written. Format extended with an optional `"ambiguous": true` flag, which `ai:golden-run` uses for that check. Additive: existing keys unchanged. |
 

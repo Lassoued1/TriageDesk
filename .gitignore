@@ -3,6 +3,9 @@
 .env
 .env.backup
 .env.production
+.env.rehearsal
+/.rehearsal-backups
+.release-images
 .phpactor.json
 .phpunit.result.cache
 /.fleet

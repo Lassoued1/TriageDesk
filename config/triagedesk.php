@@ -11,8 +11,8 @@ return [
     |
     | Switches on the S10 landing page, the one-click read-only guest login and
     | the nightly `demo:reset`. It is off by default and must stay off on any
-    | deployment holding real customer conversations: the demo accounts have a
-    | published password, and the reset drops every row.
+    | deployment holding real customer conversations: the guest has a published
+    | password, and the reset drops every row.
     |
     | This flag — not the environment — is what gates `demo:reset`. The public
     | demo *is* a production deployment; what makes wiping it safe is that its
@@ -21,6 +21,9 @@ return [
     */
 
     'demo_mode' => (bool) env('TRIAGEDESK_DEMO_MODE', false),
+
+    // Only the read-only guest retains a published password in production.
+    'demo_staff_password' => env('TRIAGEDESK_DEMO_STAFF_PASSWORD'),
 
     /*
     |--------------------------------------------------------------------------

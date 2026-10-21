@@ -6,7 +6,10 @@
 	root * /var/www/html/public
 
 	# Static assets served by Caddy; everything else to PHP-FPM (app container).
-	php_fastcgi app:9000
+	php_fastcgi app:9000 {
+		flush_interval -1
+		capture_stderr
+	}
 	file_server
 
 	header {

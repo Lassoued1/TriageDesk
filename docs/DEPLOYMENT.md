@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Version** | 0.1 · 2026-07-18 |
-| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v0.4 |
+| **Version** | 0.2 · 2026-10-20 |
+| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v0.5 |
 | **Scope** | Environments, production topology, CI/CD, configuration, backups, monitoring, security, GDPR ops, go-live, rollback, runbooks |
 
 ---
@@ -24,7 +24,7 @@ No separate staging: the prod compose file can be run locally (`docker compose -
 flowchart TB
   U[Browser / Email provider] -->|HTTPS 443| C[Caddy<br/>auto-TLS, HSTS]
   C -->|php_fastcgi| APP[app container<br/>PHP-FPM 8.3 + Laravel 12]
-  H[horizon container<br/>queue workers] --> R[(Redis)]
+  H[worker container<br/>artisan queue:work] --> R[(Redis)]
   S[scheduler container<br/>artisan schedule:work] --> APP
   APP --> R
   APP --> P[(PostgreSQL 16<br/>volume: pgdata)]
@@ -36,11 +36,12 @@ flowchart TB
   B --> SB[(Offsite storage<br/>Hetzner Storage Box)]
 ```
 
-One Docker image, four containers (`app`, `horizon`, `scheduler`, plus `caddy`); `postgres` and `redis` as services with named volumes. All containers run as non-root.
+Two images from one Dockerfile: `runtime` for `app`, `worker`, and `scheduler`, and `web` for Caddy with the same built public assets. PHP processes run as `www-data`; infrastructure images retain their upstream user configuration. Postgres, Redis, attachments, and Caddy state use named volumes. Database and Redis ports are not published. All PHP services share the attachment volume; attachments remain private and are downloaded through the authorized controller.
 
 ## 3. Build & release artifacts
 
-- **Dockerfile**: multi-stage — stage 1 `composer install --no-dev --optimize-autoloader`, stage 2 `npm ci && npm run build`, final stage `php:8.3-fpm-alpine` + built vendor/assets. Image pushed to **GHCR** tagged `sha-<short>` and, on releases, `vX.Y.Z`.
+- **Dockerfile**: Composer dependencies without dev packages, Vite assets, PHP 8.3 runtime with mbstring/pcntl/Postgres/Redis, and Caddy web target. Autoload generation and package discovery must succeed. Host secrets, stored attachments, compiled views, and cached configuration are excluded from the build.
+- **GHCR**: `ghcr.io/lassoued1/triagedesk-app:sha-<full-commit>` and `ghcr.io/lassoued1/triagedesk-web:sha-<full-commit>`, also tagged `vX.Y.Z` on releases. Both images must use the same revision. `APP_IMAGE` and `CADDY_IMAGE` select them; successful deploys record these in the server's `.release-images`.
 - **Versioning**: semver git tags; `v1.0.0` = end of Sprint 4 (release gate passed).
 - **Migration policy**: expand/contract — releases only ship backward-compatible migrations (add column/table now, drop in a later release), so image rollback never needs a schema rollback.
 
@@ -55,14 +56,18 @@ App-level vars (models, thresholds, demo mode) are specified in SPEC §7.1. Oper
 | `APP_KEY` | generated | Stored only in server env file |
 | `DB_*` | postgres service creds | Random 32-char password |
 | `REDIS_HOST` | `redis` | |
-| `QUEUE_CONNECTION` | `redis` | Horizon supervises |
-| `MAIL_MAILER` + provider keys | `postmark` | Outbound |
+| `QUEUE_CONNECTION` | `redis` | Compose runs `queue:work`; 120 s timeout, 180 s retry-after, 130 s shutdown grace |
+| `MAIL_MAILER` + provider keys | `smtp` | SMTP transport included; provider API transports may need extra dependencies |
 | `INBOUND_WEBHOOK_SECRET` | random | Verified on every inbound call (FR-1.7) |
 | `ANTHROPIC_API_KEY` | — | **Separate key for prod** with a spend limit set in the Anthropic console |
-| `HORIZON_*` auth | admin-only | Dashboard gated by admin login |
+| `SITE_ADDRESS` | `support.example.com` | Passed to Caddy for automatic TLS; use `:80` only for local HTTP rehearsals |
 | `SENTRY_DSN` (optional) | — | Error tracking |
 
-Secrets live in `/srv/triagedesk/.env` (chmod 600, owner deploy user) — never in the repo, never in the image. CI secrets: `GHCR_TOKEN`, `PROD_SSH_KEY`, `PROD_HOST`, `ANTHROPIC_API_KEY_CI` (golden set only).
+Copy `.env.production.example` to `/srv/triagedesk/.env.production` (chmod 600, deploy-user owned), then fill it on the server. Generate a fresh `APP_KEY` with `php artisan key:generate --show`; keep it stable across releases. Never print the filled environment or a resolved Compose config in CI logs. Compose enforces container database/Redis hosts, production debug settings, Redis cache/sessions, and JSON stderr logs.
+
+For a public synthetic demo, set `TRIAGEDESK_DEMO_MODE=true` and a private `TRIAGEDESK_DEMO_STAFF_PASSWORD` of at least 16 characters. Production seed/reset uses it for every admin/agent account; only the read-only guest keeps `password`. Missing staff credentials stop reset **before** truncation. Existing staff accounts are not overwritten by an idempotent seed: rotate any old published password explicitly, or reset an exclusively synthetic demo. Preflight rejects those accounts in production demo mode.
+
+Always use `docker compose --env-file .env.production -f compose.prod.yml ...`, or source `ops/production-compose.sh` and use `compose ...`. `APP_ENV_FILE` may select another env file. The production scripts never use the development Compose file.
 
 ## 5. CI/CD pipeline (GitHub Actions)
 
@@ -73,25 +78,29 @@ Secrets live in `/srv/triagedesk/.env` (chmod 600, owner deploy user) — never 
 | **deploy** | tag `v*` (manual approval) | SSH to VPS → `docker compose pull` → `php artisan migrate --force` → `docker compose up -d` → smoke script (§8.3) |
 | **ai-regression** | manual / weekly / label `run-golden` | Golden-set run + report artifact (TEST_PLAN §6) |
 
-Deploy is a single job with an environment protection rule (`production`, manual approval) — one click, auditable.
+All stages except AI regression live in `.github/workflows/quality.yml`; image publication waits for backend quality, frontend build/audit, script/workflow linting, and secret scanning. PRs never publish or deploy. **Before pushing a release tag**, configure GitHub's `production` environment with required reviewers and allowed release tags. The repository YAML alone cannot create that protection rule. Environment secrets: `PROD_HOST`, `PROD_USER`, `PROD_SSH_KEY`, `PROD_SSH_HOST_KEY` (pinned known-hosts line verified out of band); variable `DEPLOY_URL` is the public HTTPS URL. Golden runs use `ANTHROPIC_API_KEY_CI`. GHCR publishing uses the scoped `GITHUB_TOKEN`; the server needs registry read access if packages are private.
+
+Provision `/srv/triagedesk` for the deploy user, install Docker Compose, Bash, curl, age, rclone, and configure the env file, firewall, DNS, registry login, offsite target and recipient keys. The workflow uploads only Compose and ops scripts, then invokes `ops/deploy.sh` with both immutable SHA image tags. It stops all writers, migrates, runs preflight, starts services, and runs smoke. Failed migrations/preflight leave the site closed for investigation. Initial deployments require data initialization **once**: run the selected image's `php artisan migrate --force` and, for synthetic demo data only, `php artisan db:seed --force` before the first preflight. Deploys never seed or reset data automatically.
 
 ## 6. Backups & restore
 
 Implemented by `ops/backup.sh` (nightly cron) and `ops/restore.sh` (drills and real restores). Both abort on the first error: a script that carries on past a failure produces an archive nobody can restore from, and the day you find out is the worst possible one.
 
 - **What**: nightly `pg_dump -Fc` + `storage/app` (attachments), 02:00 UTC. Both, always — the dump holds attachment *metadata*, so a database-only backup restores tickets whose files 404.
+- Scripts explicitly select production Compose. Backups briefly stop Caddy and all PHP services so the DB and attachment volume agree, then restart them before rotation/upload. On backup failure an exit trap restarts services. Configure `CRON_TZ=UTC` where supported, or use a UTC host. Backups require a running, provisioned stack.
 - **Rotation**: 7 daily + 4 weekly, encrypted with `age` before upload.
 - **Where**: VPS-local `/srv/backups` + offsite Hetzner Storage Box via `rclone`.
 - **Restore drill** (quarterly, and once before go-live): fresh compose stack → `pg_restore` latest dump → app boots → spot-check 3 tickets. Documented result logged in the ops journal section of this file.
+- Restore requires **both** matching archives and `I_UNDERSTAND_THIS_OVERWRITES=yes`. It decrypts and validates them before downtime, stops Caddy/app/worker/scheduler, restores DB and attachment volume, runs preflight, then reopens the site. A failure after stopping leaves the site closed; investigate before restarting. Restore only trusted archives produced by this backup process. Set `AGE_RECIPIENTS_FILE`, `AGE_IDENTITY_FILE`, `BACKUP_DIR`, and `RCLONE_REMOTE`; keys and plaintext scratch files must live on protected disks.
 
 ## 7. Monitoring & alerting
 
 | Signal | Tool | Alert |
 |---|---|---|
 | Uptime `/up` | UptimeRobot (free) | Email on 2 consecutive failures |
-| Queue health | Horizon dashboard (admin-gated) | Failed-job threshold notification |
+| Queue health | `compose ps worker`, `compose logs worker`, `compose exec app php artisan queue:failed` | Operator review; wire external notifications before launch if needed |
 | AI spend | `ai:cost-alarm`, scheduled hourly against the day's budget (FR-6.2) + hard spend limit on the Anthropic key | Dashboard banner + `ai_cost_alarm` log event |
-| Errors | JSON logs (`daily` channel, 14-day rotation); optional Sentry | Review on deploy + weekly |
+| Errors | JSON stderr via Docker logs; optional Sentry | Configure Docker log rotation on the host; review on deploy + weekly |
 | Disk | `df` check in the nightly backup script | Email if > 80 % |
 
 ## 8. Go-live
@@ -120,7 +129,7 @@ What is left is the list that genuinely needs a person:
 ### 8.2 Deploy steps
 1. Tag `vX.Y.Z` → approve the `production` environment in Actions.
 2. Pipeline: pull image → `migrate --force` → `up -d` → automatic smoke.
-3. Verify Horizon supervisors running; scheduler heartbeat logged.
+3. Verify `worker` and `scheduler` are running with `compose ps` and inspect their logs. Verify assets load from `/build/assets/...` and the scheduler lists the retention/reset/cost commands.
 
 ### 8.3 Post-deploy smoke (automated script + eyeballs)
 - `/up` returns 200; login works; locale switch works.
@@ -136,9 +145,9 @@ What is left is the list that genuinely needs a person:
 
 ## 10. Incident runbooks
 
-**Claude API down / rate-limited** — Symptom: triage jobs retrying, drafts erroring. Action: nothing destructive — intake continues by design (FR-1.5); workspace shows manual mode; Horizon drains retries when the API recovers. Verify with `php artisan ai:ping`.
+**Claude API down / rate-limited** — Triage jobs retry; intake continues by design (FR-1.5). The worker drains retries when the API recovers. Verify explicitly with `php artisan ai:ping` (a real paid API call).
 
-**Queue stuck** — Horizon shows waiting jobs, no throughput. Action: `docker compose exec horizon php artisan horizon:terminate` (supervisor restarts it); check Redis memory; check for a poison job in `failed_jobs`, `queue:retry` after fix.
+**Queue stuck** — Inspect `compose logs worker` and `compose exec app php artisan queue:failed`. Fix the cause, then `compose restart worker`; use `queue:retry` for selected failed jobs after review.
 
 **Outbound mail failing** — Check provider dashboard + `failed_jobs`; switch `MAIL_MAILER` to SMTP fallback; re-send affected replies from the ticket UI (drafts are persisted, nothing lost).
 
@@ -180,7 +189,8 @@ one is visibly overdue.
 
 | Date | Event | Result | By |
 |---|---|---|---|
-| — | First restore drill | *pending — required before go-live (§8.1)* | — |
+| — | First server restore drill | *pending — required before go-live (§8.1)* | — |
+| 2026-10-20 | Local isolated production rehearsal | PHP/web images build; 422 tests / 1322 assertions, Pint and Larastan clean; real age-encrypted DB + attachment restore recovers probe values and removes newer files; HTTP/auth-boundary/assets smoke passes. Synthetic data only; server TLS, offsite upload and real mail/AI remain unverified. | Codex |
 
 ---
 
@@ -197,4 +207,23 @@ one is visibly overdue.
 | `node ops/a11y.mjs <url>` | Before a release (NFR-6, TEST_PLAN §5) | Lighthouse accessibility on the five key screens; exits non-zero below the threshold (`A11Y_MIN`, default 90). Needs `npm i --no-save playwright lighthouse` — install both in one command, or npm prunes whichever is missing from package.json. |
 | `node ops/screenshots.mjs <url>` | When the README images go stale | Same install note. `SHOT_EMAIL`/`SHOT_PASSWORD` for the agent view; otherwise the read-only guest. |
 | `ops/backup.sh` | Nightly cron | §6. |
-| `ops/restore.sh <db> [storage]` | Quarterly drill, and real restores | Requires `I_UNDERSTAND_THIS_OVERWRITES=yes`; ends by running preflight. |
+| `ops/restore.sh <db> <storage>` | Quarterly drill, and real restores | Both archives required; `I_UNDERSTAND_THIS_OVERWRITES=yes`; stops all writers and verifies preflight. |
+
+## 16. Local production rehearsal
+
+Use a separate project name and synthetic environment; never point these commands at real data. Create `.env.rehearsal` from the production example with a generated app key, synthetic DB/staff credentials, `SITE_ADDRESS=:80`, `HTTP_PORT=18080`, `HTTPS_PORT=18443`, `APP_URL=http://localhost:18080`, `SESSION_SECURE_COOKIE=false`, `TRIAGEDESK_DEMO_MODE=true`, and placeholder AI/webhook values. No AI calls are part of the rehearsal. Set `APP_IMAGE=triagedesk-app:rehearsal` and `CADDY_IMAGE=triagedesk-web:rehearsal`.
+
+```bash
+export APP_ENV_FILE=.env.rehearsal COMPOSE_PROJECT_NAME=triagedesk-rehearsal
+source ops/production-compose.sh
+compose build app caddy
+compose up -d postgres redis --wait
+compose run --rm --no-deps app php artisan migrate --force
+compose run --rm --no-deps app php artisan db:seed --force
+compose up -d --wait
+bash ops/smoke.sh http://localhost:18080
+```
+
+Verify asset URLs from the login HTML return 200 and match the app's Vite manifest. Verify a file written in the attachment volume survives app recreation and is visible to the worker.
+
+For the encrypted restore drill, build the local tools image (`docker build -f docker/ops-tools.Dockerfile -t triagedesk-ops:rehearsal .`). Run it on the rehearsal network with the Docker socket and only `ops/`, `compose.prod.yml`, and `.env.rehearsal` mounted read-only under `/work`, plus a writable scratch backup directory at `/backups`. Set `COMPOSE_PROJECT_NAME=triagedesk-rehearsal`, `APP_ENV_FILE=/work/.env.rehearsal`, and invoke `bash ops/rehearse.sh`. Docker socket access permits container control: this tool is for a trusted local machine. The script creates a probe table/file, runs the real age-encrypted backup, changes both stores, restores them, verifies both original values and removal of newer files, and runs smoke. It refuses other project names. Offsite upload is intentionally unconfigured for this local drill and emits a warning. Afterwards stop the rehearsal stack with `compose down`; do not remove development volumes.

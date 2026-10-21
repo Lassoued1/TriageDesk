@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Support\DemoCredentials;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Config;
@@ -62,6 +63,9 @@ final class DemoReset extends Command
 
             return self::FAILURE;
         }
+
+        // Refuse a bad production secret before deleting the existing data.
+        DemoCredentials::validate();
 
         $tables = array_values(array_filter(self::TABLES, static fn (string $table): bool => Schema::hasTable($table)));
 

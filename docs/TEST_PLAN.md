@@ -154,7 +154,7 @@ Tickets older than `TRIAGEDESK_RETENTION_DAYS` are purged by the scheduled comma
 | NFR | Method |
 |---|---|
 | NFR-1 perf | Feature tests assert queue dispatch immediacy; timed smoke on the deployed demo (stopwatch protocol in §8-S4): 10 tickets → p95 triage < 30 s; SSE first token < 5 s measured in browser dev-tools |
-| NFR-2 reliability | TC-INT-07 + fake-failure matrix (rate-limit, 5xx, refusal); Horizon retry config asserted in tests |
+| NFR-2 reliability | TC-INT-07 + fake-failure matrix (rate-limit, 5xx, refusal); Queue-worker retry config asserted in tests |
 | NFR-3 security | TC-SEC-01/02/03 + release checklist: secrets scan (gitleaks in CI), debug off, HTTPS-only |
 | NFR-4 GDPR | TC-GDPR-01/02 + deployment runbook drill |
 | NFR-5 observability | Log-shape assertions (JSON keys) on one representative flow; `/up` monitored (DEPLOYMENT §7) |

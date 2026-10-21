@@ -7,6 +7,13 @@ vendor
 node_modules
 public/build
 public/hot
+storage/app
+bootstrap/cache/*.php
+.claude
+.codex
+.agents
+.rehearsal-backups
+.release-images
 storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*

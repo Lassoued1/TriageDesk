@@ -4,6 +4,7 @@ name: quality
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
 
 concurrency:
@@ -106,3 +107,110 @@ jobs:
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  build:
+    if: github.event_name == 'push'
+    needs: [quality, gitleaks, ops, frontend]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - target: runtime
+            suffix: app
+          - target: web
+            suffix: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Image name
+        id: image
+        env:
+          SUFFIX: ${{ matrix.suffix }}
+        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}-${SUFFIX}" >> "$GITHUB_OUTPUT"
+      - uses: docker/metadata-action@v5
+        id: metadata
+        with:
+          images: ${{ steps.image.outputs.name }}
+          tags: |
+            type=sha,format=long,prefix=sha-
+            type=ref,event=tag
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          push: true
+          tags: ${{ steps.metadata.outputs.tags }}
+          labels: ${{ steps.metadata.outputs.labels }}
+          cache-from: type=gha,scope=${{ matrix.target }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.target }}
+
+  deploy:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    env:
+      PROD_HOST: ${{ secrets.PROD_HOST }}
+      PROD_USER: ${{ secrets.PROD_USER }}
+      DEPLOY_URL: ${{ vars.DEPLOY_URL }}
+      SSH_KEY: ${{ secrets.PROD_SSH_KEY }}
+      SSH_HOST_KEY: ${{ secrets.PROD_SSH_HOST_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned SSH identity
+        run: |
+          test -n "$PROD_HOST" && test -n "$PROD_USER" && test -n "$DEPLOY_URL"
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_HOST_KEY" > ~/.ssh/known_hosts
+      - name: Deploy the images built from this revision
+        run: |
+          ssh -o StrictHostKeyChecking=yes "$PROD_USER@$PROD_HOST" 'mkdir -p /srv/triagedesk/ops'
+          scp -o StrictHostKeyChecking=yes compose.prod.yml "$PROD_USER@$PROD_HOST:/srv/triagedesk/"
+          scp -o StrictHostKeyChecking=yes ops/{deploy,production-compose,backup,restore,smoke}.sh "$PROD_USER@$PROD_HOST:/srv/triagedesk/ops/"
+          # Quote the URL as a shell argument before passing it to remote Bash.
+          printf -v command 'cd /srv/triagedesk && DEPLOY_URL=%q bash ops/deploy.sh %q %q' \
+            "$DEPLOY_URL" "ghcr.io/${GITHUB_REPOSITORY,,}-app:sha-${GITHUB_SHA}" "ghcr.io/${GITHUB_REPOSITORY,,}-web:sha-${GITHUB_SHA}"
+          ssh -o StrictHostKeyChecking=yes "$PROD_USER@$PROD_HOST" "$command"
+      - name: Remove SSH identity
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519
+
+  ops:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Shell scripts
+        run: shellcheck --severity=warning ops/*.sh
+      - name: Workflows
+        run: docker run --rm -v "$PWD/.github/workflows:/workflows:ro" rhysd/actionlint@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 /workflows/quality.yml /workflows/ai-regression.yml
+
+  frontend:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=moderate
+      - run: npm run build

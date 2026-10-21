@@ -22,6 +22,7 @@ use App\Models\ReplyDraft;
 use App\Models\Ticket;
 use App\Models\TriageResult;
 use App\Models\User;
+use App\Support\DemoCredentials;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -61,8 +62,6 @@ final class DemoSeeder extends Seeder
     /** Days into the window where the queue gets hit. */
     private const INCIDENT_DAY = 19;
 
-    private const PASSWORD = 'password';
-
     public function run(): void
     {
         // The production guard lives in DraftingDemoSeeder, which runs first.
@@ -90,7 +89,7 @@ final class DemoSeeder extends Seeder
                 ['email' => $agent['email']],
                 [
                     'name' => $agent['name'],
-                    'password' => Hash::make(self::PASSWORD),
+                    'password' => Hash::make(DemoCredentials::password(UserRole::Agent)),
                     'role' => UserRole::Agent,
                     'locale' => $agent['locale'],
                 ],
