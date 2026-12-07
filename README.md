@@ -7,7 +7,7 @@
 ![Laravel 12](https://img.shields.io/badge/Laravel-12-FF2D20?logo=laravel&logoColor=white)
 ![Livewire 3](https://img.shields.io/badge/Livewire-3-FB70A9)
 ![Larastan level 8](https://img.shields.io/badge/Larastan-level%208-blue)
-![Pest 3](https://img.shields.io/badge/Pest-418%20tests-8BC34A)
+![Pest 3](https://img.shields.io/badge/Pest-422%20tests-8BC34A)
 ![License MIT](https://img.shields.io/badge/license-MIT-green)
 
 Fully automated reply bots are risky and distrusted. TriageDesk takes the position companies actually deploy: **the AI does the reading and the drafting; the human does the judging and the sending.** It is a portfolio project — PHP × LLM engineering — and the engineering discipline (spec-first, test-traced, cost-audited) is part of the product.
@@ -26,7 +26,7 @@ Documentation-first: the full spec pack ([requirements](docs/SPECIFICATION.md), 
 - [x] **Sprint 3 — Grounded drafts + HITL**: article base, retrieval, streamed cited drafts, the approve-and-send loop
 - [x] **Sprint 4 — Analytics & launch**: dashboards (incl. AI acceptance rate & cost), CSV export, EN/FR i18n, public read-only demo, GDPR commands, launch tooling
 
-**418 tests, 1306 assertions.** Larastan level 8 with no baseline. Every MUST requirement maps to a named test.
+**422 tests, 1322 assertions.** Larastan level 8 with no baseline. Every MUST requirement maps to a named test.
 
 ---
 
