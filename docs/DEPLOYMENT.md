@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Version** | 0.2 · 2026-10-20 |
-| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v0.5 |
+| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v0.7 |
 | **Scope** | Environments, production topology, CI/CD, configuration, backups, monitoring, security, GDPR ops, go-live, rollback, runbooks |
 
 ---

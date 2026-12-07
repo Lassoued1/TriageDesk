@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Version** | 0.1 · 2026-07-18 |
-| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v0.4 |
+| **Parent document** | [`SPECIFICATION.md`](./SPECIFICATION.md) v0.7 |
 | **Cadence** | Sprint 0 (setup, ~6.5 h) + 4 sprints × 1 week (~12 h part-time each) |
 | **Team** | Solo developer + Claude Code as pair (see `CLAUDE.md` and `.claude/agents/`) |
 
